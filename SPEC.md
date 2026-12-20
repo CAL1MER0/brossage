@@ -43,7 +43,7 @@ Three phases of 1 minute each, 10 zones, **180 seconds in total (fixed)**. The o
 - **Progress for a non-reader:** a ring that fills up over the 3 minutes, plus 3 icons for the 3 phases.
 - A short sound at each change of zone.
 - The **screen stays on** for the whole session.
-- **Pause:** big button. It stops the timer and the voice. On resume, the app repeats the current zone's instruction and continues with the time left in that zone.
+- **Pause:** big button. It stops the timer and the voice. On resume, the app gives a short reminder of where she is (e.g. « Le dessus des dents du fond, en haut à droite ») and continues with the time left in that zone.
 - The pause screen also has a **Stop** button for the parent. Stopping ends the session and logs it as interrupted.
 - No skip button.
 
@@ -74,7 +74,7 @@ Three phases of 1 minute each, 10 zones, **180 seconds in total (fixed)**. The o
 | Zone 9 | « En bas, à gauche. Pour les dents de devant, brosse debout. » |
 | Zone 10 | « Et pour finir, en bas, à droite. » |
 | End | « Bravo {prénom}, c'est fini ! Tes dents sont toutes propres. Tu peux cracher le dentifrice. » |
-| Resume after pause | « On continue ! » + the current zone's instruction |
+| Resume after pause | « On continue ! » + a short reminder of the current zone (one per zone, see data/sequence.json) |
 | Random encouragement (at most once per phase, when nothing else is being said) | « Super ! » · « Continue comme ça ! » · « Tu brosses très bien ! » · « Bien joué ! » |
 
 Questions for the dentist: is the sequence right, are the movements right for a 7-year-old, and should she rinse after brushing or only spit? Toothpaste amount is a possible extra line for the intro.

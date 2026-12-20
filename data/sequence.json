@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "method": "KAI",
+  "intro": { "id": "intro", "text": "Coucou{name} ! On se brosse les dents pendant trois minutes. Prête ? C'est parti !" },
+  "end": { "id": "end", "text": "Bravo{name}, c'est fini ! Tes dents sont toutes propres. Tu peux cracher le dentifrice." },
+  "resume": { "id": "resume", "text": "On continue !" },
+  "encouragements": [
+    { "id": "enc-super", "text": "Super !" },
+    { "id": "enc-continue", "text": "Continue comme ça !" },
+    { "id": "enc-tres-bien", "text": "Tu brosses très bien !" },
+    { "id": "enc-bien-joue", "text": "Bien joué !" }
+  ],
+  "phases": [
+    {
+      "id": "chewing",
+      "surface": "chewing",
+      "movement": "scrub",
+      "zones": [
+        {
+          "id": "chewing-upper-right", "arch": "upper", "side": "right", "seconds": 15,
+          "say": { "id": "chewing-upper-right", "text": "D'abord, le dessus des dents du fond. En haut, à droite. Fais des allers-retours." },
+          "short": { "id": "chewing-upper-right-short", "text": "Le dessus des dents du fond, en haut à droite. Fais des allers-retours." }
+        },
+        {
+          "id": "chewing-upper-left", "arch": "upper", "side": "left", "seconds": 15, "encourageAt": 8,
+          "say": { "id": "chewing-upper-left", "text": "En haut, à gauche." },
+          "short": { "id": "chewing-upper-left-short", "text": "Le dessus des dents du fond, en haut à gauche." }
+        },
+        {
+          "id": "chewing-lower-left", "arch": "lower", "side": "left", "seconds": 15, "encourageAt": 8,
+          "say": { "id": "chewing-lower-left", "text": "En bas, à gauche." },
+          "short": { "id": "chewing-lower-left-short", "text": "Le dessus des dents du fond, en bas à gauche." }
+        },
+        {
+          "id": "chewing-lower-right", "arch": "lower", "side": "right", "seconds": 15, "encourageAt": 8,
+          "say": { "id": "chewing-lower-right", "text": "En bas, à droite." },
+          "short": { "id": "chewing-lower-right-short", "text": "Le dessus des dents du fond, en bas à droite." }
+        }
+      ]
+    },
+    {
+      "id": "outer",
+      "surface": "outer",
+      "movement": "circles",
+      "zones": [
+        {
+          "id": "outer-right", "arch": "both", "side": "right", "seconds": 30, "encourageAt": 24,
+          "say": { "id": "outer-right", "text": "Bravo, une minute de faite ! Maintenant, serre les dents et fais des petits ronds sur l'extérieur. Côté droit, en commençant par le fond." },
+          "short": { "id": "outer-right-short", "text": "L'extérieur, côté droit. Serre les dents et fais des petits ronds." },
+          "cues": [
+            { "at": 15, "id": "outer-right-cue", "text": "Avance doucement vers les dents de devant." }
+          ]
+        },
+        {
+          "id": "outer-left", "arch": "both", "side": "left", "seconds": 30, "encourageAt": 24,
+          "say": { "id": "outer-left", "text": "Côté gauche maintenant, depuis le fond. Toujours des petits ronds." },
+          "short": { "id": "outer-left-short", "text": "L'extérieur, côté gauche. Serre les dents et fais des petits ronds." },
+          "cues": [
+            { "at": 15, "id": "outer-left-cue", "text": "Continue jusqu'aux dents de devant." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inner",
+      "surface": "inner",
+      "movement": "sweep",
+      "zones": [
+        {
+          "id": "inner-upper-right", "arch": "upper", "side": "right", "seconds": 15,
+          "say": { "id": "inner-upper-right", "text": "Plus qu'une minute ! Ouvre grand la bouche. On brosse l'intérieur : balaie du rouge vers le blanc, de la gencive vers la dent. En haut, à droite." },
+          "short": { "id": "inner-upper-right-short", "text": "L'intérieur, en haut à droite. Balaie de la gencive vers la dent." },
+          "cues": [
+            { "at": 8, "id": "inner-upper-right-cue", "text": "Pour les dents de devant, mets ta brosse debout." }
+          ]
+        },
+        {
+          "id": "inner-upper-left", "arch": "upper", "side": "left", "seconds": 15, "encourageAt": 9,
+          "say": { "id": "inner-upper-left", "text": "En haut, à gauche." },
+          "short": { "id": "inner-upper-left-short", "text": "L'intérieur, en haut à gauche. Balaie de la gencive vers la dent." }
+        },
+        {
+          "id": "inner-lower-left", "arch": "lower", "side": "left", "seconds": 15, "encourageAt": 9,
+          "say": { "id": "inner-lower-left", "text": "En bas, à gauche. Pour les dents de devant, brosse debout." },
+          "short": { "id": "inner-lower-left-short", "text": "L'intérieur, en bas à gauche. Balaie de la gencive vers la dent." }
+        },
+        {
+          "id": "inner-lower-right", "arch": "lower", "side": "right", "seconds": 15, "encourageAt": 9,
+          "say": { "id": "inner-lower-right", "text": "Et pour finir, en bas, à droite." },
+          "short": { "id": "inner-lower-right-short", "text": "L'intérieur, en bas à droite. Balaie de la gencive vers la dent." }
+        }
+      ]
+    }
+  ]
+}
