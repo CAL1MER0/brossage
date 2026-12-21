@@ -101,7 +101,7 @@ How each zone is cut into steps:
   |---|---|---|
   | **Naturelle** | chosen (round 1) | no effect |
   | **Souris** | chosen (round 1) | pitch and voice size raised 8 semitones, tempo ×1.08 |
-  | **Robot** | round 4: male voice, base still to pick | male base, one of: (1) `ff_siwis` made male with Praat "Change gender" (resonances ×0.84); (2) blend 40% `ff_siwis` + 60% `im_nicola`; (3) blend 40% `ff_siwis` + 60% `am_michael`. Then: melody flattened to one note at 150 Hz (Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps at the start (880 → 660 Hz) and end (660 → 990 Hz) |
+  | **Robot** | chosen (round 4, option 1) | male voice: `ff_siwis` made male with Praat "Change gender" (resonances ×0.84). Then: melody flattened to one note at 150 Hz (Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps at the start (880 → 660 Hz) and end (660 → 990 Hz) |
 - The natural voice's intonation is limited by the free engine. Voices with native French (or Swiss French) intonation would need an online service such as Google or Microsoft (account and key); the mouse and robot effects work on any voice.
 - **Her first name in the voice?** With sound files, the name would have to be generated as a file too. I recommend leaving the name out of the voice and keeping it on screen ("Bravo Léa !"). Putting it in the app would put her name, as audio, on a public website.
 
@@ -181,7 +181,7 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 
 ## 12. Decisions needed
 
-1. **Voice:** which male base for the robot, 1, 2 or 3 (section 5.2). Natural voice: free engine for now; an online service stays an option.
+1. ~~Voice~~: decided (Naturelle, Souris, male Robot). Natural voice: free engine for now; an online service stays an option.
 2. **First name in the voice:** leave it out (recommended)? (section 5.2)
 3. **Done zones keep a "clean" colour** across the mouth? (section 4.1)
 4. **Optional extras:** fun fact at the end, nod to the morning session, birthday greeting? (section 7)
