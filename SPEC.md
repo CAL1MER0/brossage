@@ -11,7 +11,7 @@ Feedback from the first test with her: it works well. Five things to improve:
 | 1 | The voice sounds robotic. | Replace the iPhone's built-in voice with a natural synthetic voice, possibly a cartoon character, chosen from samples. | 5 |
 | 2 | Too many silences: instructions should come back gently, with encouragement, for a continuous flow. | Every zone gets a planned timeline of reminders and encouragement, each with several wordings. | 6 |
 | 3 | It could be more fun and vary a little. | Greetings and endings that change with the day of the week, morning or evening, and special days. | 7 |
-| 4 | The colour should fill in progressively as she brushes. | Little germs on the surfaces being brushed, which disappear as she brushes, from back to front; clean teeth turn mint green and stay that way. | 4 |
+| 4 | The colour should fill in progressively as she brushes. | Little germs on the surfaces being brushed, which disappear as she brushes, from back to front; clean teeth turn light blue and stay that way. | 4 |
 | 5 | The toothbrush is held the wrong way in places, and it is too small. | The handle always points to the front of the mouth, and the brush is about twice as big. | 4 |
 
 ## 1. Purpose
@@ -59,10 +59,10 @@ Decided: **little germs** that she brushes away, and a solid **clean colour** th
 
 | State | Look |
 |---|---|
-| Not brushed yet | white tooth with **little green germs** with faces, **only on the surfaces of the current phase** (chewing surfaces in phase 1, outer sides in phase 2, inner sides in phase 3) |
-| Current zone | **blue outline, blinking gently** (about once a second; not a hard flash) |
+| Not brushed yet | white tooth with **little green germs** with faces, **only on the surfaces of the current phase**. They vary: one big germ, two small ones, a big and a small one, or three tiny ones; anywhere on the tooth, some over its edge, a few teeth without any; different shapes, shades, eyes, smiles and tilts (chewing surfaces in phase 1, outer sides in phase 2, inner sides in phase 3) |
+| Current zone | **orange outline, blinking gently** (about once a second; not a hard flash), the same orange as the current phase icon, so it doesn't look like the blue of clean teeth |
 | Being brushed now | the dirt under and around the brush fades away (germs shrink and look surprised) |
-| Brushed | **mint green, solid**, with a sparkle as it turns clean; stays mint to the end |
+| Brushed | **light blue, solid** (the blue of version 1), with a sparkle as it turns clean; stays blue to the end |
 
 The zone being brushed gets clean **step by step, from the back to the front, in time with the brush**:
 
@@ -76,10 +76,10 @@ How each zone is cut into steps:
 
 Over the 3 minutes she sees the whole mouth get clean:
 
-- Phase 1 (open-mouth view): germs only on the chewing surfaces of the 12 back teeth; each tooth turns mint as it is done.
-- Phase 2 (front view): germs appear on the outer sides (near the gum, top and bottom); each pair of teeth turns mint as the brush passes.
-- Phase 3 (open-mouth view): the back teeth are still mint and the outer edges show as a mint line (done in phase 2). Germs appear only on the inner edges; the edge turns mint as the brush sweeps it, and the front teeth turn mint when their inner side is done.
-- At the end, every tooth is mint, with sparkles.
+- Phase 1 (open-mouth view): germs only on the chewing surfaces of the 12 back teeth; each tooth turns light blue as it is done.
+- Phase 2 (front view): germs appear on the outer sides (top and bottom); each pair of teeth turns light blue as the brush passes.
+- Phase 3 (open-mouth view): the back teeth are still blue and the outer edges show as a blue line (done in phase 2). Germs appear only on the inner edges; the edge turns blue as the brush sweeps it, and the front teeth turn blue when their inner side is done.
+- At the end, every tooth is light blue, with sparkles.
 
 ### 4.2 Toothbrush: direction and size (changed)
 
@@ -204,9 +204,9 @@ Decided:
 
 - Voice: Naturelle, Souris, male Robot (section 5.2). Natural voice: free engine for now; an online service stays an option.
 - First name: on screen only, not in the voice (section 5.2).
-- Visuals: little germs, only on the surfaces of the current phase; mint green that stays once clean (section 4.1).
+- Visuals: little germs, only on the surfaces of the current phase; light blue that stays once clean; orange blinking outline for the current zone (section 4.1).
 - Sounds: the "ting" only; no music, no brushing noise (section 4.3).
-- Brush: as in the mock-up. Clean colour: mint.
+- Brush: as in the mock-up.
 - No speed-up, no skipping, no on/off switch for the voice or the "ting" (section 4).
 - Extras: evening nod to the morning session; birthday greeting only if a birthday was entered (optional). No fun fact (section 7).
 - Talking: a short line every 3–5 seconds, to try (section 6).
