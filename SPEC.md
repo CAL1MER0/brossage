@@ -95,7 +95,13 @@ How each zone is cut into steps:
 
 ### 5.2 Decisions needed
 
-- **Decided: three voices to choose from**, each child picking one in the settings: **Naturelle**, **Souris** (excited, playful melody) and **Robot** (flat, monotone melody). Round 2 samples on the same page; the final version of each is still to be picked (A or B). About 15 MB in total.
+- **Decided: three voices to choose from**, each child picking one in the settings. About 15 MB in total. All three start from the Kokoro engine (model files v1.0), French voice `ff_siwis`, speed 0.95, loudness normalised to −16 LUFS:
+
+  | Voice | Status | Recipe |
+  |---|---|---|
+  | **Naturelle** | chosen (round 1) | no effect |
+  | **Souris** | chosen (round 1) | pitch and voice size raised 8 semitones, tempo ×1.08 |
+  | **Robot** | round 3: height still to pick | melody flattened to one note (185 Hz or 220 Hz, Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps at the start (880 → 660 Hz) and end (660 → 990 Hz) |
 - The natural voice's intonation is limited by the free engine. Voices with native French (or Swiss French) intonation would need an online service such as Google or Microsoft (account and key); the mouse and robot effects work on any voice.
 - **Her first name in the voice?** With sound files, the name would have to be generated as a file too. I recommend leaving the name out of the voice and keeping it on screen ("Bravo Léa !"). Putting it in the app would put her name, as audio, on a public website.
 
@@ -175,7 +181,7 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 
 ## 12. Decisions needed
 
-1. **Voice:** A or B for each of Naturelle, Souris and Robot; keep the free engine or try an online service for the natural voice? (section 5.2)
+1. **Voice:** robot height, 185 Hz or 220 Hz (section 5.2). Natural voice: free engine for now; an online service stays an option.
 2. **First name in the voice:** leave it out (recommended)? (section 5.2)
 3. **Done zones keep a "clean" colour** across the mouth? (section 4.1)
 4. **Optional extras:** fun fact at the end, nod to the morning session, birthday greeting? (section 7)
