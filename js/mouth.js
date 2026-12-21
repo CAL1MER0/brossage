@@ -332,7 +332,13 @@ export function buildLayout(zones, seed) {
     g.gums.push({ d: polyline(pts), w: f1(46 * arch.scale) });
 
     for (const side of ['right', 'left']) {
-      g.brushRims[`${name}-${side}`] = arch.edge(side, 'inner', 60, 7);
+      const rim = arch.edge(side, 'inner', 60, 7);
+      let along = 0;
+      rim.forEach((pt, i) => {
+        if (i) along += Math.hypot(pt.x - rim[i - 1].x, pt.y - rim[i - 1].y);
+        pt.s = along; // distance along the rim, for the side view of the brush
+      });
+      g.brushRims[`${name}-${side}`] = rim;
       const teeth = arch.sideTeeth(side);
       const canine = teeth.find((x) => x.kind === 'canine');
       const firstMolar = teeth.find((x) => x.kind === 'molar');
@@ -446,6 +452,7 @@ export function buildLayout(zones, seed) {
     `M 20 90 L 380 90 ${polyline(upperEdge).replace('M', 'L')} Z`,
     `M 20 330 L 380 330 ${polyline(lowerEdge).replace('M', 'L')} Z`,
   ];
+  g.smile = smile;
   for (const side of ['right', 'left']) g.cols[side] = smile.filter((s) => s.side === side).reverse();
   for (const tooth of smile) {
     const z = findZone('outer', 'both', tooth.side);
@@ -507,6 +514,18 @@ function dwell(u, n) {
 }
 
 /** Where the brush is at time t (seconds brushed), and how it moves (wall = seconds of real time). */
+/** The point at a distance along a rim (clamped to its ends). */
+function rimAt(rim, dist) {
+  if (dist <= 0) return rim[0];
+  for (let i = 1; i < rim.length; i += 1) {
+    if (rim[i].s >= dist) {
+      const k = (dist - rim[i - 1].s) / (rim[i].s - rim[i - 1].s);
+      return { x: lerp(rim[i - 1].x, rim[i].x, k), y: lerp(rim[i - 1].y, rim[i].y, k) };
+    }
+  }
+  return rim[rim.length - 1];
+}
+
 export function brushPose(G, t, wall, still) {
   const z = G.zones.find((zz) => t >= zz.start && t < zz.start + zz.dur);
   if (!z) return null;
@@ -534,18 +553,20 @@ export function brushPose(G, t, wall, still) {
     const s = dwell(u, 6);
     const i = Math.min(Math.floor(s), 4);
     const x = lerp(cols[i].xc, cols[i + 1].xc, s - i);
-    // Circles over the teeth and the gums, top and bottom: as tall as the visible teeth there
-    // (the front teeth are drawn bigger, so the circles grow towards the front).
-    const up = lerp(cols[i].upper, cols[i + 1].upper, s - i);
-    const lo = lerp(cols[i].lower, cols[i + 1].lower, s - i);
-    const ry = 0.32 * ((up + lo) / 2) + 1;
-    p = { x, y: biteY(x) - 0.275 * (up - lo) };
-    dx = 0.8 * ry * Math.cos(2 * Math.PI * 1.1 * wall) * amp;
-    dy = ry * Math.sin(2 * Math.PI * 1.1 * wall) * amp;
     // The brush stays horizontal along the teeth, front teeth included: it gets a little flatter
     // towards the front, never upright (upright is only for the inner side of the front teeth).
     const ang = (lerp(35, 20, s / 5) * Math.PI) / 180;
     dir = { x: -(z.side === 'right' ? 1 : -1) * Math.cos(ang), y: Math.sin(ang) };
+    // Circles from gum to gum: at the top and the bottom of each circle the bristles go
+    // GUM_REACH onto the gum above and below. The front teeth are drawn bigger, so the circles
+    // grow towards the front. About two circles a second.
+    const gumTop = biteY(x) - 0.55 * smileHeightAt(G.smile, x, 'upper');
+    const gumBottom = biteY(x) + 0.55 * smileHeightAt(G.smile, x, 'lower');
+    const bristles = FACE_BRISTLES / Math.cos(ang); // the bristles above and below the head's middle
+    const ry = Math.max(8, (gumBottom - gumTop) / 2 + GUM_REACH - bristles);
+    p = { x, y: (gumTop + gumBottom) / 2 };
+    dx = 0.8 * ry * Math.cos(2 * Math.PI * 2 * wall) * amp;
+    dy = ry * Math.sin(2 * Math.PI * 2 * wall) * amp;
   } else {
     const rim = G.brushRims[`${z.arch}-${z.side}`];
     const pos = u * (rim.length - 1);
@@ -554,21 +575,50 @@ export function brushPose(G, t, wall, still) {
     const b = rim[i + 1];
     const k = pos - i;
     p = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
-    const s = 7 * Math.abs(Math.sin(Math.PI * 2 * wall)) * amp;
-    dx = a.tx * s;
-    dy = a.ty * s;
-    dir = norm({ x: 200 - p.x, y: (z.arch === 'upper' ? -10 : 430) - p.y });
-    // Back teeth: the bristles face the inner side of the teeth, so the head is seen from the
-    // side, bristles towards the teeth. Front teeth: as before (brush upright, as the voice says).
     const front = G.innerFront[`${z.arch}-${z.side}`];
     if (lerp(front.endT * 0.97, 0.02, pos / (rim.length - 1)) > front.from) {
+      // Back teeth: the bristles face the inner side of the teeth, so the head is seen from the
+      // side, lying along the teeth, handle towards the front. Each stroke sweeps the bristle
+      // tips from the gum to the tooth (« du rouge vers le blanc »), then lifts back.
+      // The bristle tips lie along the chord between the rim points half a head before and after,
+      // so on a curve both ends touch the teeth and none of the bristles cut into them.
+      const here = lerp(a.s, b.s, k);
+      const p1 = rimAt(rim, here - 27);
+      const p2 = rimAt(rim, here + 27);
+      dir = norm({ x: p2.x - p1.x, y: p2.y - p1.y });
+      const n = { x: -dir.y, y: dir.x };
+      const out = n.x * a.tx + n.y * a.ty >= 0 ? n : { x: -n.x, y: -n.y }; // towards the teeth
+      p = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      // Two strokes a second: in towards the tooth, a short moment against it, back to the gum.
+      const ph = (wall * 2) % 1;
+      const sweep = amp * (ph < 0.5 ? smooth(ph / 0.5) : ph < 0.7 ? 1 : 1 - smooth((ph - 0.7) / 0.3));
+      // The rim runs 7 inside the teeth: tips from GUM_REST inside the teeth to touching them.
+      const off = 7 - GUM_REST - SIDE_HEAD - SIDE_BRISTLE + sweep * (GUM_REST - 0.5);
+      dx = out.x * off;
+      dy = out.y * off;
       const rad = Math.atan2(dir.y, dir.x);
-      profile = { flip: -Math.sin(rad) * a.tx + Math.cos(rad) * a.ty < 0 };
+      profile = { flip: -Math.sin(rad) * out.x + Math.cos(rad) * out.y < 0 };
+    } else {
+      // Front teeth: as before (brush upright, as the voice says).
+      const st = 7 * Math.abs(Math.sin(Math.PI * 2 * wall)) * amp;
+      dx = a.tx * st;
+      dy = a.ty * st;
+      dir = norm({ x: 200 - p.x, y: (z.arch === 'upper' ? -10 : 430) - p.y });
     }
   }
   const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI;
   return { x: p.x + dx, y: p.y + dy, angle, move: z.move, profile };
 }
+
+/** Brush head seen from the side: half its thickness, and the bristles' length (like a real brush, about twice the head). */
+const SIDE_HEAD = 4;
+const SIDE_BRISTLE = 17;
+/** Head seen from the bristles: they reach this far from its middle line (dots at ±7, radius 2.6). */
+const FACE_BRISTLES = 9.6;
+/** Outer sides: how far the bristles go onto the gums at the top and bottom of each circle. */
+const GUM_REACH = 5;
+/** Where the bristle tips rest before each stroke: this far inside the teeth, on the gum. */
+const GUM_REST = 7;
 
 /* ---------- The picture ---------- */
 
@@ -684,7 +734,14 @@ export class MouthView {
     const shadow = el('g', { class: 'brush-shadow' }, brush);
     el('rect', { x: 22, y: -7.5, width: 168, height: 15, rx: 7.5 }, shadow);
     this.shadowFace = el('rect', { x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, shadow);
-    this.shadowSide = el('rect', { x: -27, y: -5, width: 54, height: 19, rx: 5, display: 'none' }, shadow);
+    this.shadowSide = el('rect', {
+      x: -27,
+      y: -SIDE_HEAD,
+      width: 54,
+      height: 2 * SIDE_HEAD + SIDE_BRISTLE,
+      rx: 4,
+      display: 'none',
+    }, shadow);
     const body = el('g', {}, brush);
     el('rect', { class: 'brush-handle', x: 22, y: -7.5, width: 168, height: 15, rx: 7.5 }, body);
     el('rect', { class: 'brush-grip', x: 118, y: -3.5, width: 58, height: 7, rx: 3.5 }, body);
@@ -695,11 +752,17 @@ export class MouthView {
     el('path', { class: 'brush-bristles', d: G.bristles }, this.headFace);
     // …or from the side, the bristles as tufts (towards local +y, flipped as needed)
     this.headSide = el('g', { display: 'none' }, body);
-    el('rect', { class: 'brush-halo', x: -27, y: -5, width: 54, height: 10, rx: 5 }, this.headSide);
-    for (let i = 0; i < 7; i += 1) {
-      el('rect', { class: 'brush-tuft', x: f1(-24 + i * 7.4), y: 3, width: 4.4, height: 11, rx: 1.6 }, this.headSide);
+    el('rect', { class: 'brush-halo', x: -27, y: -SIDE_HEAD, width: 54, height: 2 * SIDE_HEAD, rx: SIDE_HEAD }, this.headSide);
+    const tip = SIDE_HEAD + SIDE_BRISTLE;
+    el('rect', { class: 'brush-tuft', x: -25, y: SIDE_HEAD - 2, width: 50, height: tip - SIDE_HEAD + 2.5, rx: 2.5 }, this.headSide);
+    const filaments = [];
+    for (let i = 0; i <= 22; i += 1) {
+      const x = -23.5 + i * (47 / 22);
+      const end = tip + 0.6 * Math.sin(i * 2.3); // tips not perfectly even, like real bristles
+      filaments.push(`M ${f1(x)} ${SIDE_HEAD} L ${f1(x)} ${f1(end)}`);
     }
-    el('rect', { class: 'brush-head', x: -27, y: -5, width: 54, height: 10, rx: 5 }, this.headSide);
+    el('path', { class: 'brush-filament', d: filaments.join(' ') }, this.headSide);
+    el('rect', { class: 'brush-head', x: -27, y: -SIDE_HEAD, width: 54, height: 2 * SIDE_HEAD, rx: SIDE_HEAD }, this.headSide);
     this.brush = brush;
     this.brushShadow = shadow;
     this.brushBody = body;

@@ -649,9 +649,16 @@ button {
 
 /* Head seen from the side (inner side of the back teeth): bristles as tufts */
 .brush-tuft {
-  fill: var(--highlight);
+  fill: #c9f3fb;
   stroke: #fff;
-  stroke-width: 1.5;
+  stroke-width: 2;
+}
+
+.brush-filament {
+  fill: none;
+  stroke: #18a9cc;
+  stroke-width: 1.1;
+  stroke-linecap: round;
 }
 
 /* ---------- Finished ---------- */
