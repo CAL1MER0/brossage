@@ -51,6 +51,8 @@ Three phases of 1 minute each, 10 zones, **180 seconds in total (fixed)**. The o
 
 Unchanged from version 1: big Start button; short spoken intro not counted in the 3 minutes; mirrored 2D mouth (her right on the right of the screen); progress ring and 3 phase icons; a short sound at each change of zone; screen stays on; Pause with a short reminder on resume; Stop for the parent on the pause screen; no skip.
 
+**Fixed, with no controls:** always exactly 3 minutes; no speeding up, no skipping, no jumping ahead. The voice and the "ting" are always on; there is no switch to turn them off. The only sound control is the phone's own volume. (The timeline, speed and sound switch in the mock-up exist only to try the mock-up.)
+
 ### 4.1 Progressive colour (changed)
 
 Decided: **little germs** that she brushes away, and a solid **clean colour** that stays. Mock-up to try: [brushing screen mock-up](https://claude.ai/artifact/CHQk5AruU7rJLt8tf6csRv) (play, timeline, speed, dirt style, sounds).
@@ -106,7 +108,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 - Estimated size: about 200 short files per voice, around 5 MB per voice, stored on the phone with the app.
 - Changing a sentence means generating its file again. I do that, then upload a new version; it can't be done from the phone.
 - If a file fails to play, the app falls back to the iPhone's built-in voice for that sentence.
-- Settings: the voice picker becomes a choice among the voice(s) in the app, plus volume. Speed is decided when the files are generated.
+- Settings: the voice picker becomes a choice among the three voices. No volume setting (the phone's volume buttons do that) and no speed setting: speed is decided when the files are generated.
 
 ### 5.2 Decisions needed
 
@@ -204,12 +206,13 @@ Decided:
 - First name: on screen only, not in the voice (section 5.2).
 - Visuals: little germs, only on the surfaces of the current phase; mint green that stays once clean (section 4.1).
 - Sounds: the "ting" only; no music, no brushing noise (section 4.3).
+- Brush: as in the mock-up. Clean colour: mint.
+- No speed-up, no skipping, no on/off switch for the voice or the "ting" (section 4).
 - Extras: evening nod to the morning session; birthday greeting only if a birthday was entered (optional). No fun fact (section 7).
 - Talking: a short line every 3–5 seconds, to try (section 6).
 - One child in this version (section 9).
 
 Still open:
 
-1. **From the mock-up:** does the brush look right in both views? Is mint the right clean colour?
-2. **Go-ahead** for the full script with all its wordings (step 3 in section 11).
-3. **Dentist review** of the sequence and the full script, still open from version 1.
+1. **Go-ahead** for the full script with all its wordings (step 4 in section 11).
+2. **Dentist review** of the sequence and the full script, still open from version 1.
