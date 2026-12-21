@@ -513,6 +513,33 @@ button {
   stroke: #5cc8e0;
 }
 
+/* After the 3 minutes: shiny white with a light blue shade, a gloss and a gleam of light */
+.tooth-front.clean.shiny {
+  fill: url(#shiny-tooth);
+  stroke: #7fd3ec;
+}
+
+.tooth-gloss {
+  fill: #fff;
+  opacity: 0.9;
+}
+
+.shine-band {
+  fill: #fff;
+  opacity: 0.95;
+}
+
+.shine-edge {
+  fill: #bfeaf8;
+  opacity: 0.8;
+}
+
+.sparkle.twinkle {
+  fill: #8fe3f7;
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
 /* Edges of the teeth already brushed (open view) */
 .rim-band {
   fill: none;

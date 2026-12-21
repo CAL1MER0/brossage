@@ -451,7 +451,16 @@ export function buildLayout(zones, seed) {
     if (faces.every((fc) => fc.set.length === 0)) faces[0].set = [big];
     for (const fc of faces) {
       const y = fc.row === 'upper' ? yb - fc.h : yb + 1.5;
-      g.smileTeeth.push({ x: f1(tooth.x0), y: f1(y), w: f1(tooth.w), h: f1(fc.h), cleanAt, side: tooth.side });
+      g.smileTeeth.push({
+        x: f1(tooth.x0),
+        y: f1(y),
+        w: f1(tooth.w),
+        h: f1(fc.h),
+        cleanAt,
+        side: tooth.side,
+        // At the end they turn shiny white, in a wave from the middle outwards.
+        shinyAt: total + 0.15 + (Math.abs(tooth.xc - 200) / 180) * 0.6,
+      });
       const hh = 0.275 * fc.h;
       const cy = fc.row === 'upper' ? yb - hh : yb + 1.5 + hh;
       for (const o of scatter(rnd, fc.set, tooth.w / 2, hh)) {
@@ -521,8 +530,10 @@ export function brushPose(G, t, wall, still) {
     p = { x, y: biteY(x) };
     dx = 6 * Math.cos(2 * Math.PI * 1.6 * wall) * amp;
     dy = 6 * Math.sin(2 * Math.PI * 1.6 * wall) * amp;
-    const ang = (lerp(35, 72, s / 5) * Math.PI) / 180;
-    dir = { x: -(z.side === 'right' ? 1 : -1) * Math.cos(ang), y: Math.sin(ang) };
+    // Lying along the teeth, as on the sides, also at the front teeth (only the inner side of
+    // the front teeth is brushed with the brush upright). The handle comes out at the side.
+    const ang = (10 * Math.PI) / 180;
+    dir = { x: (z.side === 'right' ? 1 : -1) * Math.cos(ang), y: Math.sin(ang) };
   } else {
     const rim = G.brushRims[`${z.arch}-${z.side}`];
     const pos = u * (rim.length - 1);
@@ -595,11 +606,35 @@ export class MouthView {
     el('ellipse', { class: 'mouth-inside', cx, cy, rx, ry }, smile);
     const inside = el('g', { 'clip-path': 'url(#smile-clip)' }, smile);
     for (const d of G.smileGums) el('path', { class: 'gum', d }, inside);
-    this.smileTeeth = G.smileTeeth.map((o) => ({
-      ...o,
-      node: el('rect', { class: 'tooth-front', x: o.x, y: o.y, width: o.w, height: o.h, rx: 7 }, inside),
-      clean: false,
-    }));
+    const defs = el('defs', {}, smile);
+    const grad = el('linearGradient', { id: 'shiny-tooth', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+    el('stop', { offset: 0, 'stop-color': '#d4f1fb' }, grad);
+    el('stop', { offset: 0.3, 'stop-color': '#f4fcff' }, grad);
+    el('stop', { offset: 0.5, 'stop-color': '#ffffff' }, grad);
+    el('stop', { offset: 1, 'stop-color': '#a9e0f3' }, grad);
+    const teethClip = el('clipPath', { id: 'teeth-clip' }, defs);
+    this.smileTeeth = G.smileTeeth.map((o) => {
+      el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, rx: 7 }, teethClip);
+      return {
+        ...o,
+        node: el('rect', { class: 'tooth-front', x: o.x, y: o.y, width: o.w, height: o.h, rx: 7 }, inside),
+        gloss: el('rect', {
+          class: 'tooth-gloss',
+          x: f1(+o.x + o.w * 0.66),
+          y: f1(+o.y + o.h * 0.18),
+          width: f1(Math.max(2.5, o.w * 0.12)),
+          height: f1(o.h * 0.4),
+          rx: f1(Math.max(1.2, o.w * 0.06)),
+          display: 'none',
+        }, inside),
+        clean: false,
+        shiny: false,
+      };
+    });
+    const shine = el('g', { 'clip-path': 'url(#teeth-clip)' }, inside);
+    this.shineBand = el('g', { display: 'none' }, shine);
+    el('rect', { class: 'shine-band', x: -16, y: 100, width: 32, height: 240 }, this.shineBand);
+    el('rect', { class: 'shine-edge', x: 18, y: 100, width: 5, height: 240 }, this.shineBand);
     this.smileOutlines = G.smileTeeth.map((o) => ({
       ...o,
       node: el('rect', { class: 'hl outline outline-front', x: o.x, y: o.y, width: o.w, height: o.h, rx: 7, display: 'none' }, inside),
@@ -680,7 +715,18 @@ export class MouthView {
         o.clean = clean;
         o.node.classList.toggle('clean', clean);
       }
+      const shiny = t >= o.shinyAt;
+      if (shiny !== o.shiny) {
+        o.shiny = shiny;
+        o.node.classList.toggle('shiny', shiny);
+        o.gloss.setAttribute('display', shiny ? 'inline' : 'none');
+      }
     }
+    // A gleam of light glides across the clean teeth, now and then.
+    const sweep = t - G.total - 0.9;
+    const a = sweep >= 0 && !still ? (sweep % 2.6) / 0.9 : 1;
+    this.shineBand.setAttribute('display', a < 1 ? 'inline' : 'none');
+    if (a < 1) this.shineBand.setAttribute('transform', `translate(${f1(lerp(-10, 420, smooth(a)))} 0) skewX(-18)`);
     for (const o of this.openOutlines) {
       const shown = !!z && z.kind === 'chewing' && o.arch === z.arch && o.side === z.side && t < o.cleanAt;
       if (shown !== o.shown) {
@@ -745,7 +791,11 @@ export class MouthView {
       for (const tw of G.endTwinkles) {
         const a = (((t - G.total) * 0.7 + tw.ph) % 1 + 1) % 1;
         if (a < 0.45) {
-          sparkles.push({ d: star(tw.R), transform: `translate(${f1(tw.x)} ${f1(tw.y)}) rotate(${f1(a * 90)}) scale(${f2(Math.sin((Math.PI * a) / 0.45))})` });
+          sparkles.push({
+            d: star(tw.R * 1.35),
+            cls: 'sparkle twinkle',
+            transform: `translate(${f1(tw.x)} ${f1(tw.y)}) rotate(${f1(a * 90)}) scale(${f2(Math.sin((Math.PI * a) / 0.45))})`,
+          });
         }
       }
     }
@@ -759,6 +809,7 @@ export class MouthView {
         return;
       }
       node.setAttribute('display', 'inline');
+      node.setAttribute('class', s.cls || 'sparkle');
       node.setAttribute('d', s.d);
       node.setAttribute('transform', s.transform);
     });
