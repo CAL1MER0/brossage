@@ -95,8 +95,8 @@ How each zone is cut into steps:
 
 ### 5.2 Decisions needed
 
-- **Which voice?** To be chosen with the kids from the samples. Pitch and speed can be set anywhere between the samples.
-- **One voice, or several to choose from?** For example 2–3 characters, each child picking one in the settings. Each voice adds about 5 MB.
+- **Decided: three voices to choose from**, each child picking one in the settings: **Naturelle**, **Souris** (excited, playful melody) and **Robot** (flat, monotone melody). Round 2 samples on the same page; the final version of each is still to be picked (A or B). About 15 MB in total.
+- The natural voice's intonation is limited by the free engine. Voices with native French (or Swiss French) intonation would need an online service such as Google or Microsoft (account and key); the mouse and robot effects work on any voice.
 - **Her first name in the voice?** With sound files, the name would have to be generated as a file too. I recommend leaving the name out of the voice and keeping it on screen ("Bravo Léa !"). Putting it in the app would put her name, as audio, on a public website.
 
 ## 6. Script: a continuous, gentle flow (changed)
@@ -175,7 +175,7 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 
 ## 12. Decisions needed
 
-1. **Voice:** which sample, and one voice or a choice of 2–3? (section 5.2)
+1. **Voice:** A or B for each of Naturelle, Souris and Robot; keep the free engine or try an online service for the natural voice? (section 5.2)
 2. **First name in the voice:** leave it out (recommended)? (section 5.2)
 3. **Done zones keep a "clean" colour** across the mouth? (section 4.1)
 4. **Optional extras:** fun fact at the end, nod to the morning session, birthday greeting? (section 7)
