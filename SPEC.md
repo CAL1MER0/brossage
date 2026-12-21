@@ -11,7 +11,7 @@ Feedback from the first test with her: it works well. Five things to improve:
 | 1 | The voice sounds robotic. | Replace the iPhone's built-in voice with a natural synthetic voice, possibly a cartoon character, chosen from samples. | 5 |
 | 2 | Too many silences: instructions should come back gently, with encouragement, for a continuous flow. | Every zone gets a planned timeline of reminders and encouragement, each with several wordings. | 6 |
 | 3 | It could be more fun and vary a little. | Greetings and endings that change with the day of the week, morning or evening, and special days. | 7 |
-| 4 | The colour should fill in progressively as she brushes. | Tooth-by-tooth fill from back to front: brushed parts solid, parts still to brush pulsing. | 4 |
+| 4 | The colour should fill in progressively as she brushes. | Pretend dirt on every tooth that disappears as she brushes, from back to front; clean teeth turn mint green and stay that way. | 4 |
 | 5 | The toothbrush is held the wrong way in places, and it is too small. | The handle always points to the front of the mouth, and the brush is about twice as big. | 4 |
 
 ## 1. Purpose
@@ -53,13 +53,16 @@ Unchanged from version 1: big Start button; short spoken intro not counted in th
 
 ### 4.1 Progressive colour (changed)
 
-The zone being brushed fills in **step by step, from the back to the front, in time with the brush**:
+Decided: **pretend dirt** that she brushes away, and a solid **clean colour** that stays. Mock-up to try: [brushing screen mock-up](https://claude.ai/artifact/CHQk5AruU7rJLt8tf6csRv) (play, timeline, speed, dirt style, sounds).
 
 | State | Look |
 |---|---|
-| Still to brush, in the current zone | light colour, **pulsing gently** (about once a second; not a hard flash) |
-| Being brushed now | bright, under the brush head |
-| Brushed | **solid** colour, no pulsing |
+| Not brushed yet (whole mouth) | white tooth with **pretend dirt** on it: dirt spots, or little green germs with faces (style to choose from the mock-up) |
+| Current zone | **blue outline, blinking gently** (about once a second; not a hard flash) |
+| Being brushed now | the dirt under and around the brush fades away (germs shrink and look surprised) |
+| Brushed | **mint green, solid**, with a sparkle as it turns clean; stays mint to the end |
+
+The zone being brushed gets clean **step by step, from the back to the front, in time with the brush**:
 
 How each zone is cut into steps:
 
@@ -69,7 +72,11 @@ How each zone is cut into steps:
 | Outer (5–6) | teeth together, from the front | the 6 teeth of that side, top and bottom together | 5 s |
 | Inner (7–10) | open mouth | the inner edge, growing from the back tooth to the middle | continuous over 15 s |
 
-**Proposed addition:** zones already done keep a soft "clean" colour (for example light mint with a small sparkle), so she sees the whole mouth getting clean over the 3 minutes. On the front view (outer surfaces), the chewing zones aren't visible, so only the outer sides are marked there.
+Over the 3 minutes she sees the whole mouth get clean:
+
+- Open-mouth view: the back teeth turn mint as their chewing surfaces are done (phase 1). Dirt also sits along the outer and inner edges of every tooth. The outer edges are cleaned in phase 2, so they are already a mint line when the open view comes back for phase 3; the inner edges turn mint as the brush sweeps them, and the front teeth turn mint when their inner side is done.
+- Front view (phase 2): only the outer sides show, with dirt near the gum; each pair of teeth (top and bottom) turns mint as the brush passes.
+- At the end, every tooth is mint, with sparkles.
 
 ### 4.2 Toothbrush: direction and size (changed)
 
@@ -80,15 +87,24 @@ How each zone is cut into steps:
 - **Bigger:** about twice the current size. The head covers about one big molar, the handle is thicker, and a white outline makes it stand out on the pink and red.
 - The movement animation stays: back and forth (chewing), small circles (outer), sweeping from gum to tooth (inner).
 - I'll send you screenshots of every zone before uploading.
+- Shown in the mock-up (link in 4.1): head about 54 × 27 (was 42 × 20), handle about 168 × 15 (was 110 × 11), white outline and a soft shadow, not see-through.
+
+### 4.3 Sounds while brushing (new, to choose from the mock-up)
+
+All made in the app itself (no sound files), kept soft so the voice stays clear. Each can be switched on or off in the mock-up:
+
+- **"Ting"** with the sparkle when a tooth turns clean (about every 5 seconds), and a short fanfare at the end. Proposed: on.
+- **Soft background music**, a gentle loop. Proposed: off by default, a setting.
+- **Brushing noise** ("shh-shh" in the rhythm of the movement). My advice: leave it out; it competes with the voice and with her own brushing. Try it in the mock-up.
 
 ## 5. Voice (changed)
 
 ### 5.1 How the voice is made
 
 - **Sound files instead of the iPhone's built-in voice.** Every sentence is generated in advance with a natural synthetic voice (the Kokoro engine) and included in the app as a small audio file. It works offline, and sounds the same on every phone.
-- A **character effect** (higher, lower, robot…) can be applied to the voice. Samples to listen to: [voice samples page](https://claude.ai/artifact/EUauJXrTCEft1tVsiA6Bhm) (naturelle, lutin, souris, nounours, robot).
+- A **character effect** (higher, lower, robot…) can be applied to the voice. Samples to listen to: [voice samples page](https://claude.ai/artifact/EUauJXrTCEft1tVsiA6Bhm).
 - Because the timing of every file is known in advance, the talking can be planned so that nothing overlaps and there are no long silences (section 6).
-- Estimated size: about 200 short files, around 5 MB, stored on the phone with the app.
+- Estimated size: about 200 short files per voice, around 5 MB per voice, stored on the phone with the app.
 - Changing a sentence means generating its file again. I do that, then upload a new version; it can't be done from the phone.
 - If a file fails to play, the app falls back to the iPhone's built-in voice for that sentence.
 - Settings: the voice picker becomes a choice among the voice(s) in the app, plus volume. Speed is decided when the files are generated.
@@ -103,7 +119,7 @@ How each zone is cut into steps:
   | **Souris** | chosen (round 1) | pitch and voice size raised 8 semitones, tempo ×1.08 |
   | **Robot** | chosen (round 4, option 1) | male voice: `ff_siwis` made male with Praat "Change gender" (resonances ×0.84). Then: melody flattened to one note at 150 Hz (Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps at the start (880 → 660 Hz) and end (660 → 990 Hz) |
 - The natural voice's intonation is limited by the free engine. Voices with native French (or Swiss French) intonation would need an online service such as Google or Microsoft (account and key); the mouse and robot effects work on any voice.
-- **Her first name in the voice?** With sound files, the name would have to be generated as a file too. I recommend leaving the name out of the voice and keeping it on screen ("Bravo Léa !"). Putting it in the app would put her name, as audio, on a public website.
+- **Decided: her first name is shown on screen only, not spoken** (for example « Bravo, [prénom] ! » on screen). With sound files, the name would have to be generated as a file and would sit, as audio, on a public website. The name stays only on the phone.
 
 ## 6. Script: a continuous, gentle flow (changed)
 
@@ -142,20 +158,21 @@ Elements that change with the day; the rest stays the same each time, so the rou
 | Element | Varies by | Examples |
 |---|---|---|
 | Greeting | day of the week, morning or evening | « Joyeux lundi ! », « Vendredi, bientôt le week-end ! »; morning: « Bien dormi ? On réveille les dents ! »; evening: « On fait les dents toutes propres pour la nuit. » |
-| Special days | date | Christmas, New Year; optional: her birthday (date entered in the settings, kept on the phone) |
+| Special days | date | Christmas, New Year; her birthday **only if a date was entered** in the settings (optional, kept on the phone) |
 | Ending | random, from about 10 | « Tes dents brillent comme des étoiles ! », « Bravo, mission accomplie ! » |
 | Encouragement | random, see section 6 | |
 
 Same greeting all day; the others change each time.
 
-**Optional ideas (say which you want):**
-- **"Le savais-tu ?"** a short fun fact about teeth at the end, a different one each day, from a list the dentist checks.
+**Decided extras:**
 - **A nod to the log:** in the evening, « Tu t'es aussi brossé les dents ce matin, bravo ! » if the morning session was completed.
+- **Birthday greeting**, only when a birthday has been entered (the field is optional).
+- Not in this version: the "Le savais-tu ?" fun fact.
 
 ## 8. Log, settings, platform: unchanged
 
 - Log: entry per session (id, child, start and end, morning before 15:00 or evening, seconds brushed, finished or interrupted); calendar with sun and moon marks; CSV export; JSON backup and restore.
-- Settings: child's first name (shown on screen), voice (section 5), export and import.
+- Settings: child's first name (shown on screen), voice (section 5), export and import. **New:** optional birthday (day and month), background music on or off (if kept, section 4.3).
 - Platform: web app on the iPhone home screen, offline, data only on the phone, hosted on GitHub Pages.
 
 ## 9. Prepared for later changes
@@ -163,7 +180,7 @@ Same greeting all day; the others change each time.
 | Likely change | How it's prepared |
 |---|---|
 | Log shared between both parents' phones | Entries have unique ids and timestamps; storage sits behind one interface. |
-| Several children | Every entry records which child it belongs to. **You mentioned testing with your kids:** if siblings will use it too, profiles could move into this version (one calendar each, a child picker on the start screen). |
+| Several children | Every entry records which child it belongs to. **Decided: one child in this version;** siblings later (one calendar each, a child picker on the start screen). |
 | Gamification (streaks, rewards) | The log already holds the data needed. |
 | Script changes | The script is a data file; changed lines need their sound files made again. |
 
@@ -174,17 +191,25 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 ## 11. How we proceed
 
 1. You agree this spec and answer the decisions below.
-2. You pick the voice with the kids.
-3. I write the full script with all its wordings; you (and the dentist) review it.
-4. I build the visual changes and send screenshots of every zone.
-5. I make the sound files, build everything, test it, and upload version 0.2.
+2. ~~You pick the voice~~: done (three voices).
+3. You try the visual mock-up and choose (section 4.1, 4.3).
+4. I write the full script with all its wordings; you (and the dentist) review it.
+5. I build the visual changes and send screenshots of every zone.
+6. I make the sound files, build everything, test it, and upload version 0.2.
 
 ## 12. Decisions needed
 
-1. ~~Voice~~: decided (Naturelle, Souris, male Robot). Natural voice: free engine for now; an online service stays an option.
-2. **First name in the voice:** leave it out (recommended)? (section 5.2)
-3. **Done zones keep a "clean" colour** across the mouth? (section 4.1)
-4. **Optional extras:** fun fact at the end, nod to the morning session, birthday greeting? (section 7)
-5. **How much talking:** is "every 3–5 seconds" right, or should it be calmer? (section 6)
-6. **Several children in this version?** (section 9)
-7. **Dentist review** of the sequence and the full script, still open from version 1.
+Decided:
+
+- Voice: Naturelle, Souris, male Robot (section 5.2). Natural voice: free engine for now; an online service stays an option.
+- First name: on screen only, not in the voice (section 5.2).
+- Clean colour: mint green that stays, plus pretend dirt to brush away (section 4.1).
+- Extras: evening nod to the morning session; birthday greeting only if a birthday was entered (optional). No fun fact (section 7).
+- Talking: a short line every 3–5 seconds, to try (section 6).
+- One child in this version (section 9).
+
+Still open:
+
+1. **From the mock-up:** dirt spots or little germs? Does the brush look right? Is mint the right clean colour? Which sounds to keep (section 4.3)?
+2. **Go-ahead** for the full script with all its wordings (step 3 in section 11).
+3. **Dentist review** of the sequence and the full script, still open from version 1.
