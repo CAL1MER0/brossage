@@ -150,7 +150,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 | 23 | Move forward | « Encore vers l'avant, jusqu'aux dents de devant. » |
 | 27 | Progress | « Et… on change de côté ! » |
 
-The full script (all zones, all wordings) is written once this spec is agreed, then reviewed by you and the dentist before the sound files are made.
+The full script (all zones, all wordings) is written: [script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q). You and the dentist review it before the sound files are made.
 
 ## 7. Daily variety (new)
 
@@ -194,7 +194,7 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 1. You agree this spec and answer the decisions below.
 2. ~~You pick the voice~~: done (three voices).
 3. ~~You try the visual mock-up and choose~~: germs and "ting" chosen (section 4.1, 4.3).
-4. I write the full script with all its wordings; you (and the dentist) review it.
+4. ~~I write the full script with all its wordings~~ ([script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q)); you (and the dentist) review it.
 5. I build the visual changes and send screenshots of every zone.
 6. I make the sound files, build everything, test it, and upload version 0.2.
 
@@ -214,5 +214,5 @@ Decided:
 
 Still open:
 
-1. **Go-ahead** for the full script with all its wordings (step 4 in section 11).
-2. **Dentist review** of the sequence and the full script, still open from version 1.
+1. **Your review** of the full script: [script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q) (its last section lists questions for you).
+2. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist.
