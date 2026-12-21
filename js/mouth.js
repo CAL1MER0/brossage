@@ -306,6 +306,7 @@ export function buildLayout(zones, seed) {
     smileTeeth: [],
     smileGums: [],
     brushRims: {},
+    innerFront: {},
     molars: {},
     cols: {},
   };
@@ -332,6 +333,11 @@ export function buildLayout(zones, seed) {
 
     for (const side of ['right', 'left']) {
       g.brushRims[`${name}-${side}`] = arch.edge(side, 'inner', 60, 7);
+      const teeth = arch.sideTeeth(side);
+      const canine = teeth.find((x) => x.kind === 'canine');
+      const firstMolar = teeth.find((x) => x.kind === 'molar');
+      // Between the canine and the first back tooth (t as used by arch.edge).
+      g.innerFront[`${name}-${side}`] = { endT: arch.endT, from: (Math.abs(canine.t) + Math.abs(firstMolar.t)) / 2 };
       g.molars[`${name}-${side}`] = arch
         .sideTeeth(side)
         .filter((x) => x.kind === 'molar')
@@ -510,6 +516,7 @@ export function brushPose(G, t, wall, still) {
   let dir;
   let dx = 0;
   let dy = 0;
+  let profile = null;
   if (z.kind === 'chewing') {
     const arch = G.arches[z.arch];
     const molars = G.molars[`${z.arch}-${z.side}`];
@@ -527,9 +534,14 @@ export function brushPose(G, t, wall, still) {
     const s = dwell(u, 6);
     const i = Math.min(Math.floor(s), 4);
     const x = lerp(cols[i].xc, cols[i + 1].xc, s - i);
-    p = { x, y: biteY(x) };
-    dx = 6 * Math.cos(2 * Math.PI * 1.6 * wall) * amp;
-    dy = 6 * Math.sin(2 * Math.PI * 1.6 * wall) * amp;
+    // Circles over the teeth and the gums, top and bottom: as tall as the visible teeth there
+    // (the front teeth are drawn bigger, so the circles grow towards the front).
+    const up = lerp(cols[i].upper, cols[i + 1].upper, s - i);
+    const lo = lerp(cols[i].lower, cols[i + 1].lower, s - i);
+    const ry = 0.32 * ((up + lo) / 2) + 1;
+    p = { x, y: biteY(x) - 0.275 * (up - lo) };
+    dx = 0.8 * ry * Math.cos(2 * Math.PI * 1.1 * wall) * amp;
+    dy = ry * Math.sin(2 * Math.PI * 1.1 * wall) * amp;
     // The brush stays horizontal along the teeth, front teeth included: it gets a little flatter
     // towards the front, never upright (upright is only for the inner side of the front teeth).
     const ang = (lerp(35, 20, s / 5) * Math.PI) / 180;
@@ -546,9 +558,16 @@ export function brushPose(G, t, wall, still) {
     dx = a.tx * s;
     dy = a.ty * s;
     dir = norm({ x: 200 - p.x, y: (z.arch === 'upper' ? -10 : 430) - p.y });
+    // Back teeth: the bristles face the inner side of the teeth, so the head is seen from the
+    // side, bristles towards the teeth. Front teeth: as before (brush upright, as the voice says).
+    const front = G.innerFront[`${z.arch}-${z.side}`];
+    if (lerp(front.endT * 0.97, 0.02, pos / (rim.length - 1)) > front.from) {
+      const rad = Math.atan2(dir.y, dir.x);
+      profile = { flip: -Math.sin(rad) * a.tx + Math.cos(rad) * a.ty < 0 };
+    }
   }
   const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI;
-  return { x: p.x + dx, y: p.y + dy, angle, move: z.move };
+  return { x: p.x + dx, y: p.y + dy, angle, move: z.move, profile };
 }
 
 /* ---------- The picture ---------- */
@@ -664,13 +683,23 @@ export class MouthView {
     const brush = el('g', { class: 'brush', display: 'none' }, svg);
     const shadow = el('g', { class: 'brush-shadow' }, brush);
     el('rect', { x: 22, y: -7.5, width: 168, height: 15, rx: 7.5 }, shadow);
-    el('rect', { x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, shadow);
+    this.shadowFace = el('rect', { x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, shadow);
+    this.shadowSide = el('rect', { x: -27, y: -5, width: 54, height: 19, rx: 5, display: 'none' }, shadow);
     const body = el('g', {}, brush);
     el('rect', { class: 'brush-handle', x: 22, y: -7.5, width: 168, height: 15, rx: 7.5 }, body);
     el('rect', { class: 'brush-grip', x: 118, y: -3.5, width: 58, height: 7, rx: 3.5 }, body);
-    el('rect', { class: 'brush-halo', x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, body);
-    el('rect', { class: 'brush-head', x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, body);
-    el('path', { class: 'brush-bristles', d: G.bristles }, body);
+    // Head seen from the bristle side…
+    this.headFace = el('g', {}, body);
+    el('rect', { class: 'brush-halo', x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, this.headFace);
+    el('rect', { class: 'brush-head', x: -27, y: -13.5, width: 54, height: 27, rx: 11 }, this.headFace);
+    el('path', { class: 'brush-bristles', d: G.bristles }, this.headFace);
+    // …or from the side, the bristles as tufts (towards local +y, flipped as needed)
+    this.headSide = el('g', { display: 'none' }, body);
+    el('rect', { class: 'brush-halo', x: -27, y: -5, width: 54, height: 10, rx: 5 }, this.headSide);
+    for (let i = 0; i < 7; i += 1) {
+      el('rect', { class: 'brush-tuft', x: f1(-24 + i * 7.4), y: 3, width: 4.4, height: 11, rx: 1.6 }, this.headSide);
+    }
+    el('rect', { class: 'brush-head', x: -27, y: -5, width: 54, height: 10, rx: 5 }, this.headSide);
     this.brush = brush;
     this.brushShadow = shadow;
     this.brushBody = body;
@@ -819,6 +848,14 @@ export class MouthView {
     const pose = brush ? brushPose(G, t, wall, still) : null;
     this.brush.setAttribute('display', pose ? 'inline' : 'none');
     if (pose) {
+      const side = !!pose.profile;
+      this.headFace.setAttribute('display', side ? 'none' : 'inline');
+      this.headSide.setAttribute('display', side ? 'inline' : 'none');
+      this.shadowFace.setAttribute('display', side ? 'none' : 'inline');
+      this.shadowSide.setAttribute('display', side ? 'inline' : 'none');
+      const flip = side && pose.profile.flip ? -1 : 1;
+      this.headSide.setAttribute('transform', `scale(1 ${flip})`);
+      this.shadowSide.setAttribute('transform', `scale(1 ${flip})`);
       this.brushShadow.setAttribute('transform', `translate(${f1(pose.x + 3)} ${f1(pose.y + 5)}) rotate(${f1(pose.angle)})`);
       this.brushBody.setAttribute('transform', `translate(${f1(pose.x)} ${f1(pose.y)}) rotate(${f1(pose.angle)})`);
     }
