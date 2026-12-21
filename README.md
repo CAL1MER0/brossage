@@ -37,7 +37,6 @@ This writes `audio/<voice>/<id>.mp3` for the three voices and `audio/voices.json
 | `js/session.js` | Timing engine (no screen or sound: unit-tested) |
 | `js/talk.js` | What the voice says and when: picks wordings, places lines without overlap (unit-tested) |
 | `js/voice.js` | Plays the recordings; keeps the chosen voice on the phone for offline use |
-| `js/speech.js` | The phone's built-in voice, only if a recording can't be played |
 | `js/sound.js` | The "ting" and the end fanfare (made in the app, no files) |
 | `js/mouth.js` | Mouth picture, mirrored (her right is on the right of the screen) |
 | `js/store.js`, `js/backup.js` | Log, child profile and settings on the phone; export and import |

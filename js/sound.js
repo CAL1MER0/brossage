@@ -23,7 +23,36 @@ export function unlockAudio() {
     master.connect(ctx.destination);
   }
   if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
+  // Older iOS only lets sound out once something has played inside a tap: a silent instant.
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    /* nothing to unlock */
+  }
   return ctx;
+}
+
+/**
+ * Resolves true once the sound output is on, or false after waitMs.
+ * After a tap the phone can take a moment to switch its sound on: a line waits for it
+ * rather than being lost.
+ */
+export function whenRunning(waitMs = 3000) {
+  if (!ctx) return Promise.resolve(false);
+  if (ctx.state === 'running') return Promise.resolve(true);
+  ctx.resume().catch(() => {});
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => {
+      if (ctx.state === 'running') resolve(true);
+      else if (Date.now() - started >= waitMs) resolve(false);
+      else setTimeout(check, 50);
+    };
+    check();
+  });
 }
 
 export function audioContext() {

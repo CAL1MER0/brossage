@@ -107,7 +107,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 - Because the timing of every file is known in advance, the talking can be planned so that nothing overlaps and there are no long silences (section 6).
 - Size: 180 short files per voice, about 2.8 MB per voice. The chosen voice is kept on the phone for offline use.
 - Changing a sentence means generating its file again. I do that, then upload a new version; it can't be done from the phone.
-- If a file fails to play, the app falls back to the iPhone's built-in voice for that sentence.
+- If a file can't be played, that sentence is left out; the picture still shows where to brush. The iPhone's built-in voice is never used (it once started talking over the chosen voice, 22 December).
 - Settings: the voice picker becomes a choice among the three voices. No volume setting (the phone's volume buttons do that) and no speed setting: speed is decided when the files are generated.
 
 ### 5.2 Decisions needed

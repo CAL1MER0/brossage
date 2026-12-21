@@ -28,7 +28,6 @@ const ASSETS = [
   'js/session.js',
   'js/settings.js',
   'js/sound.js',
-  'js/speech.js',
   'js/store.js',
   'js/talk.js',
   'js/time.js',

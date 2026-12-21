@@ -36,8 +36,10 @@ function serve() {
  * Runs in the page: an AudioContext that "plays" each recording for its real length on the
  * page's (fake) clock and logs it, and counts the "ting" and fanfare notes.
  */
-function fakeAudio(voices) {
+function fakeAudio({ voices, startDelayMs = 0 }) {
   window.__played = []; // { voice, id, t }
+  window.__spoken = []; // the phone's own voice: must stay empty
+  if (window.speechSynthesis) window.speechSynthesis.speak = (u) => window.__spoken.push(u.text);
   window.__tings = 0;
   window.__fanfares = 0;
   const arrayBuffer = Response.prototype.arrayBuffer;
@@ -49,8 +51,10 @@ function fakeAudio(voices) {
   const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
   class FakeAudioContext {
     constructor() {
-      this.state = 'running';
+      // Like an iPhone: the sound output can take a moment to switch on after the tap.
+      this.state = startDelayMs ? 'suspended' : 'running';
       this.destination = {};
+      this.sampleRate = 24000;
     }
 
     get currentTime() {
@@ -58,7 +62,17 @@ function fakeAudio(voices) {
     }
 
     resume() {
+      if (this.state !== 'running' && !this.starting) {
+        this.starting = true;
+        setTimeout(() => {
+          this.state = 'running';
+        }, startDelayMs);
+      }
       return Promise.resolve();
+    }
+
+    createBuffer() {
+      return { silent: true };
     }
 
     createGain() {
@@ -79,6 +93,8 @@ function fakeAudio(voices) {
         buffer: null,
         connect() {},
         start() {
+          if (source.buffer.silent) return;
+          if (window.__ctxState && window.__ctxState() !== 'running') window.__playedWhileOff = true;
           const { voice, id, duration } = source.buffer;
           window.__played.push({ voice, id, t: performance.now() });
           source.timer = setTimeout(() => source.onended?.(), duration * 1000);
@@ -97,7 +113,14 @@ function fakeAudio(voices) {
       return Promise.resolve(buffer);
     }
   }
-  window.AudioContext = FakeAudioContext;
+  let made = null;
+  window.__ctxState = () => made?.state;
+  window.AudioContext = class extends FakeAudioContext {
+    constructor() {
+      super();
+      made = this;
+    }
+  };
   window.webkitAudioContext = undefined;
 }
 
@@ -110,7 +133,7 @@ async function main() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
-  await page.addInitScript(fakeAudio, manifest.voices);
+  await page.addInitScript(fakeAudio, { voices: manifest.voices });
   await page.clock.install({ time: new Date('2026-12-21T07:30:00+01:00') }); // a Monday morning
   await page.goto(base);
   await page.waitForSelector('#screen-home:not([hidden])');
@@ -300,7 +323,7 @@ async function main() {
   const offline = await browser.newContext({ ...devices['iPhone 13'], locale: 'fr-CH', timezoneId: 'Europe/Zurich', reducedMotion: 'reduce' });
   const page2 = await offline.newPage();
   page2.on('pageerror', (e) => errors.push(e.message));
-  await page2.addInitScript(fakeAudio, manifest.voices);
+  await page2.addInitScript(fakeAudio, { voices: manifest.voices });
   await page2.goto(base);
   await page2.waitForSelector('#screen-home:not([hidden])');
   await page2.evaluate(() => navigator.serviceWorker.ready);
@@ -319,7 +342,7 @@ async function main() {
   await offline.setOffline(false);
   const page3 = await offline.newPage();
   page3.on('pageerror', (e) => errors.push(e.message));
-  await page3.addInitScript(fakeAudio, manifest.voices);
+  await page3.addInitScript(fakeAudio, { voices: manifest.voices });
   await page3.goto(`${base}preview/`);
   await page3.waitForSelector('#screen-home:not([hidden])');
   await page3.evaluate(() => navigator.serviceWorker.ready);
@@ -340,6 +363,40 @@ async function main() {
   const names = (await page3.evaluate(() => caches.keys())).sort();
   assert.deepEqual(names, ['brossage-0.2.0', 'brossage-audio', 'brossage-test-0.2.0', 'brossage-test-audio'], 'both copies keep their own caches');
   await offline.close();
+
+  // --- Sound that takes a moment to switch on after the tap (as on an iPhone), mouse voice ---
+  // The lines wait for the sound instead of being lost, the phone's own voice is never heard,
+  // and after stopping and starting again only one line plays at a time.
+  const slow = await browser.newContext({ ...devices['iPhone 13'], locale: 'fr-CH', timezoneId: 'Europe/Zurich', reducedMotion: 'reduce' });
+  const page4 = await slow.newPage();
+  page4.on('pageerror', (e) => errors.push(e.message));
+  page4.on('dialog', (d) => d.accept());
+  await page4.addInitScript(fakeAudio, { voices: manifest.voices, startDelayMs: 1200 });
+  await page4.addInitScript(() => localStorage.setItem('brossage.settings.v1', JSON.stringify({ voice: 'souris' })));
+  await page4.goto(base);
+  await page4.waitForSelector('#screen-home:not([hidden])');
+  const tapped = await page4.evaluate(() => performance.now());
+  await page4.click('#btn-start');
+  await page4.waitForFunction(() => window.__played.length >= 2, null, { timeout: 30_000 });
+  const first = await page4.evaluate(() => window.__played);
+  assert.ok(first[0].t - tapped >= 1100, 'the first line waits for the sound to be on');
+  assert.match(first[0].id, /^(day|special|birthday)-/, 'it starts with the greeting');
+  await page4.click('#btn-pause');
+  await page4.click('#btn-stop');
+  await page4.waitForSelector('#screen-home:not([hidden])');
+  const before = await page4.evaluate(() => window.__played.length);
+  await page4.click('#btn-start');
+  await page4.waitForFunction((n) => window.__played.length >= n + 3, before, { timeout: 30_000 });
+  const run = await page4.evaluate(() => ({ played: window.__played, spoken: window.__spoken, off: !!window.__playedWhileOff }));
+  assert.deepEqual(run.spoken, [], "the phone's own voice is never used");
+  assert.equal(run.off, false, 'nothing is started while the sound is off');
+  assert.ok(run.played.every((p) => p.voice === 'souris'), 'only the chosen voice');
+  const again = run.played.slice(before);
+  for (let i = 1; i < again.length; i += 1) {
+    const prev = again[i - 1];
+    assert.ok(again[i].t >= prev.t + manifest.voices.souris.lines[prev.id][0] * 1000 - 1, `${prev.id} overlaps ${again[i].id}`);
+  }
+  await slow.close();
 
   assert.deepEqual(errors, [], 'no JavaScript errors');
   await browser.close();

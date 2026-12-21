@@ -1,7 +1,6 @@
 import { APP_VERSION } from './version.js';
 import { IS_PREVIEW } from './env.js';
 import { BrushingSession } from './session.js';
-import { SpeechVoice } from './speech.js';
 import { fanfare, ting, unlockAudio } from './sound.js';
 import { VoicePlayer } from './voice.js';
 import { LinePicker, planBrushing, planEnd, planIntro, planResume } from './talk.js';
@@ -27,7 +26,6 @@ const app = {
   script: null,
   child: null,
   today: {},
-  speech: new SpeechVoice(),
   voice: null,
   awake: new ScreenAwake(),
   log: new LocalLogStore(localStorage),
@@ -330,14 +328,11 @@ async function init() {
 
   const response = await fetch('data/script.json');
   app.script = await response.json();
-  app.voice = await new VoicePlayer({ script: app.script, speech: app.speech }).init();
+  app.voice = await new VoicePlayer({ script: app.script }).init();
   app.voice.setVoice(app.settings.get().voice);
   app.child = await app.profiles.current();
   await app.log.closeUnfinished();
   settingsScreen = new SettingsScreen({ root: $('#screen-settings'), app });
-
-  // The built-in voice is only a fallback, for a line whose sound file can't be played.
-  app.speech.loadVoices().then(() => app.speech.configure({}));
 
   $('#btn-start').addEventListener('click', () => brushing.start());
   $('#btn-pause').addEventListener('click', () => brushing.pause());

@@ -1,10 +1,11 @@
 /**
- * The voice: recorded sound files (audio/<voice>/<id>.mp3), played one after the other.
- * If a file can't be played, the phone's built-in voice says that line instead.
+ * The voice: recorded sound files (audio/<voice>/<id>.mp3), played one after the other,
+ * never two at once. A line whose file can't be played is left out (the picture still shows
+ * where to brush); the phone's own voice is never used.
  *
  * say(id) queues a line and resolves true once it has been said (false if stopped before).
  */
-import { audioContext, audioOutput } from './sound.js';
+import { audioContext, audioOutput, whenRunning } from './sound.js';
 import { estimateSec } from './talk.js';
 import { NAMESPACE } from './env.js';
 
@@ -25,9 +26,8 @@ function decode(ctx, data) {
 }
 
 export class VoicePlayer {
-  constructor({ script, speech, fetchImpl = (...args) => globalThis.fetch(...args) }) {
+  constructor({ script, fetchImpl = (...args) => globalThis.fetch(...args) }) {
     this.script = script;
-    this.speech = speech;
     this.fetch = fetchImpl;
     this.manifest = null;
     this.voice = DEFAULT_VOICE;
@@ -134,7 +134,6 @@ export class VoicePlayer {
       resolve(false);
       this.current = null;
     }
-    this.speech?.cancel();
   }
 
   _next() {
@@ -150,29 +149,37 @@ export class VoicePlayer {
       if (done || generation !== this.generation) return;
       done = true;
       clearTimeout(item.timer);
+      try {
+        item.source?.stop(); // ended by the watchdog: make sure it is silent before the next line
+      } catch {
+        /* already stopped */
+      }
       item.resolve(true);
       this.current = null;
       this._next();
     };
 
-    this.load(item.id).then((buffer) => {
-      if (generation !== this.generation) return;
-      const ctx = audioContext();
-      if (buffer && ctx && ctx.state === 'running') {
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.connect(audioOutput());
-        source.onended = finish;
-        item.source = source;
-        item.timer = setTimeout(finish, (buffer.duration + 1.5) * 1000);
-        source.start();
-      } else if (this.script.lines[item.id] && this.speech?.supported) {
-        this.speech.say({ id: item.id, text: this.script.lines[item.id] }).then(finish);
-        item.timer = setTimeout(finish, (estimateSec(this.script.lines[item.id]) * 1.6 + 3) * 1000);
-      } else {
-        finish();
-      }
+    this.play(item, generation).then((playing) => {
+      if (!playing) finish();
+      else item.source.onended = finish;
     });
+  }
+
+  /** Starts a line's file; false if it can't be played (not downloaded, or no sound output). */
+  async play(item, generation) {
+    let buffer = await this.load(item.id);
+    if (!buffer && generation === this.generation) buffer = await this.load(item.id); // one more try
+    if (!buffer || generation !== this.generation) return false;
+    const running = await whenRunning();
+    const ctx = audioContext();
+    if (!running || !ctx || generation !== this.generation) return false;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioOutput());
+    item.source = source;
+    item.timer = setTimeout(() => source.onended?.(), (buffer.duration + 1.5) * 1000);
+    source.start();
+    return true;
   }
 
   /**
