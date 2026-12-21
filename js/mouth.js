@@ -459,7 +459,7 @@ export function buildLayout(zones, seed) {
         cleanAt,
         side: tooth.side,
         // At the end they turn shiny white, in a wave from the middle outwards.
-        shinyAt: total + 0.15 + (Math.abs(tooth.xc - 200) / 180) * 0.6,
+        shinyAt: total + 0.5 + (Math.abs(tooth.xc - 200) / 180) * 0.6, // after the switch to this view
       });
       const hh = 0.275 * fc.h;
       const cy = fc.row === 'upper' ? yb - hh : yb + 1.5 + hh;
@@ -608,10 +608,12 @@ export class MouthView {
     for (const d of G.smileGums) el('path', { class: 'gum', d }, inside);
     const defs = el('defs', {}, smile);
     const grad = el('linearGradient', { id: 'shiny-tooth', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
-    el('stop', { offset: 0, 'stop-color': '#d4f1fb' }, grad);
-    el('stop', { offset: 0.3, 'stop-color': '#f4fcff' }, grad);
+    // White in the middle, the clean light blue as a shade at the sides: still "clean", now shiny.
+    el('stop', { offset: 0, 'stop-color': '#b9eefa' }, grad);
+    el('stop', { offset: 0.3, 'stop-color': '#f4fdff' }, grad);
     el('stop', { offset: 0.5, 'stop-color': '#ffffff' }, grad);
-    el('stop', { offset: 1, 'stop-color': '#a9e0f3' }, grad);
+    el('stop', { offset: 0.75, 'stop-color': '#e2f8fe' }, grad);
+    el('stop', { offset: 1, 'stop-color': '#9fe9f8' }, grad);
     const teethClip = el('clipPath', { id: 'teeth-clip' }, defs);
     this.smileTeeth = G.smileTeeth.map((o) => {
       el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, rx: 7 }, teethClip);
@@ -723,7 +725,7 @@ export class MouthView {
       }
     }
     // A gleam of light glides across the clean teeth, now and then.
-    const sweep = t - G.total - 0.9;
+    const sweep = t - G.total - 1.3;
     const a = sweep >= 0 && !still ? (sweep % 2.6) / 0.9 : 1;
     this.shineBand.setAttribute('display', a < 1 ? 'inline' : 'none');
     if (a < 1) this.shineBand.setAttribute('transform', `translate(${f1(lerp(-10, 420, smooth(a)))} 0) skewX(-18)`);

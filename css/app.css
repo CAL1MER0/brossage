@@ -516,7 +516,7 @@ button {
 /* After the 3 minutes: shiny white with a light blue shade, a gloss and a gleam of light */
 .tooth-front.clean.shiny {
   fill: url(#shiny-tooth);
-  stroke: #7fd3ec;
+  stroke: #22b3d6;
 }
 
 .tooth-gloss {
