@@ -1,2 +1,3 @@
 tools/voices/.cache/
 node_modules/
+__pycache__/
