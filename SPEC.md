@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) is built and tested, not live yet.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) is live since 21 December 2026.
 
 ## 0. What changes from version 1
 
@@ -219,9 +219,9 @@ Decided:
 Still open:
 
 1. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist. One more question to add: should she brush the 6-year molars in a special way while they are coming in (they sit lower than the other teeth)?
-2. **Go-ahead to put version 0.3 live** (section 13).
+2. **Voice fix on a real iPhone:** to confirm that the first start talks properly (section 13).
 
-## 13. Version 0.3 (agreed 21 December, after your first tests of 0.2)
+## 13. Version 0.3 (agreed and live 21 December, after your first tests of 0.2)
 
 Mock-up: [proposals for version 0.3](https://claude.ai/artifact/7xTsBv4ifm3y16FBBvdYhZ).
 
