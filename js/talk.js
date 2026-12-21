@@ -58,9 +58,17 @@ function localDayNumber(date) {
 }
 
 /** The greeting of the day: the same all day; the two weekday wordings alternate week by week. */
+/** True on her birthday; born on 29 February, she is celebrated on the 28th in other years. */
+export function isBirthday({ day, month }, date) {
+  const year = date.getFullYear();
+  const leap = new Date(year, 1, 29).getMonth() === 1;
+  const d = month === 2 && day === 29 && !leap ? 28 : day;
+  return d === date.getDate() && month === date.getMonth() + 1;
+}
+
 export function greetingFor(script, date, { birthday = null, random = Math.random } = {}) {
   const { intro } = script;
-  if (birthday && birthday.day === date.getDate() && birthday.month === date.getMonth() + 1) {
+  if (birthday && isBirthday(birthday, date)) {
     return intro.birthday[Math.floor(random() * intro.birthday.length)];
   }
   const special = intro.special[`${pad(date.getMonth() + 1)}-${pad(date.getDate())}`];

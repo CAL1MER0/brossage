@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { flattenZones } from '../js/session.js';
-import { ADVICE_PER_SESSION, GAP, LinePicker, greetingFor, planBrushing, planEnd, planIntro, planResume } from '../js/talk.js';
+import { ADVICE_PER_SESSION, GAP, LinePicker, greetingFor, isBirthday, planBrushing, planEnd, planIntro, planResume } from '../js/talk.js';
 
 const root = new URL('../', import.meta.url);
 const script = JSON.parse(readFileSync(new URL('data/script.json', root), 'utf8'));
@@ -164,3 +164,13 @@ test('the end and the restart after a pause', () => {
     assert.ok(zone.resume.includes(where));
   }
 });
+
+test('born on 29 February: celebrated on the 28th when the year has no 29th', () => {
+  const bday = { day: 29, month: 2 };
+  assert.equal(isBirthday(bday, new Date(2027, 1, 28)), true);
+  assert.equal(isBirthday(bday, new Date(2028, 1, 28)), false);
+  assert.equal(isBirthday(bday, new Date(2028, 1, 29)), true);
+  assert.equal(isBirthday({ day: 22, month: 12 }, new Date(2026, 11, 22)), true);
+  assert.equal(isBirthday({ day: 22, month: 12 }, new Date(2026, 11, 21)), false);
+});
+

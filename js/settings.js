@@ -44,6 +44,7 @@ export class SettingsScreen {
     this.name.value = app.child.name || '';
     this.day.value = app.child.birthday ? String(app.child.birthday.day) : '';
     this.month.value = app.child.birthday ? String(app.child.birthday.month) : '';
+    this.limitDays();
     this.message.textContent = '';
     this.showVoice(app.voice.voice);
   }
@@ -73,7 +74,18 @@ export class SettingsScreen {
     this.app.onChildChanged();
   }
 
+  /** Days that don't exist in the chosen month (31 April, 30 February…) can't be picked. */
+  limitDays() {
+    const month = Number(this.month.value);
+    const max = month ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] : 31;
+    [...this.day.options].forEach((option) => {
+      option.disabled = Number(option.value) > max;
+    });
+    if (Number(this.day.value) > max) this.day.value = '';
+  }
+
   async saveBirthday() {
+    this.limitDays();
     const day = Number(this.day.value);
     const month = Number(this.month.value);
     const birthday = day && month ? { day, month } : null;

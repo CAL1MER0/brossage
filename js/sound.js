@@ -10,7 +10,8 @@ let master = null;
 export function unlockAudio() {
   try {
     // Ask iOS (Safari 17+) to play sound even when the silent switch is on.
-    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    // Only when it changes: setting it again while sound plays can interrupt the sound on iOS.
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
   } catch {
     /* not supported */
   }
