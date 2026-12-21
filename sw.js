@@ -2,7 +2,7 @@
 // Bump the version (and APP_VERSION in js/version.js) on each release so phones fetch the new files.
 // A test copy in a …/preview/ folder uses its own caches (same rule as js/env.js).
 const NAMESPACE = /\/preview\//.test(self.location.pathname) ? 'brossage-test' : 'brossage';
-const CACHE_NAME = `${NAMESPACE}-0.3.0`;
+const CACHE_NAME = `${NAMESPACE}-0.3.1`;
 // Voice recordings: kept across versions. Their URLs carry a fingerprint (?h=…), so a changed
 // recording is a new URL; the app removes the ones no longer used (voice.js keepOffline).
 const AUDIO_CACHE = `${NAMESPACE}-audio`;

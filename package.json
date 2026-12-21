@@ -1,6 +1,6 @@
 {
   "name": "brossage",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Minuteur de brossage des dents pour enfants (web app pour iPhone).",
   "type": "module",

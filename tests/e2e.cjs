@@ -18,6 +18,9 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg',
 };
 
+/** Set to a version number to serve a pretend newer version of the app (sw.js and js/version.js). */
+let newerVersion = null;
+
 function serve() {
   const server = http.createServer((req, res) => {
     // The same files are also served under /preview/, like the test copy on GitHub Pages.
@@ -28,6 +31,10 @@ function serve() {
       return;
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    if (newerVersion && (url === '/sw.js' || url === '/js/version.js')) {
+      res.end(fs.readFileSync(file, 'utf8').split(version).join(newerVersion));
+      return;
+    }
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, () => resolve(server)));
@@ -446,6 +453,37 @@ async function main() {
   if (shots) await pr.screenshot({ path: path.join(shots, '20-paused-late.png') });
   await pr.click('#btn-resume');
   await again2.close();
+
+  // --- A new version: downloaded in the background, shown on the start screen, never while brushing ---
+  const upd = await browser.newContext({ ...devices['iPhone 13'], locale: 'fr-CH', timezoneId: 'Europe/Zurich', reducedMotion: 'reduce' });
+  const pu = await upd.newPage();
+  pu.on('pageerror', (e) => errors.push(e.message));
+  pu.on('dialog', (d) => d.accept());
+  await pu.addInitScript(fakeAudio, { voices: manifest.voices });
+  await pu.goto(base);
+  await pu.waitForSelector('#screen-home:not([hidden])');
+  await pu.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await pu.reload(); // opened again: now with this version installed
+  await pu.waitForSelector('#screen-home:not([hidden])');
+  assert.equal(await pu.textContent('#app-version'), version);
+  await pu.evaluate(() => {
+    window.__samePage = true;
+  });
+  await pu.click('#btn-start');
+  newerVersion = '9.9.9';
+  await pu.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+  const installed = () => pu.evaluate(async () => (await caches.keys()).includes('brossage-9.9.9'));
+  for (let i = 0; i < 60 && !(await installed()); i += 1) await pu.waitForTimeout(500);
+  assert.equal(await installed(), true, 'the new version downloaded in the background');
+  await pu.waitForTimeout(1_500);
+  assert.equal(await pu.evaluate(() => window.__samePage), true, 'no reload while brushing');
+  await pu.click('#btn-pause');
+  await pu.click('#btn-stop');
+  await pu.waitForFunction(() => !window.__samePage, null, { timeout: 15_000 });
+  await pu.waitForSelector('#screen-home:not([hidden])');
+  assert.equal(await pu.textContent('#app-version'), '9.9.9', 'the new version shows once back on the start screen');
+  newerVersion = null;
+  await upd.close();
 
   assert.deepEqual(errors, [], 'no JavaScript errors');
   await browser.close();

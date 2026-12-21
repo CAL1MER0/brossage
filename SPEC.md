@@ -232,3 +232,4 @@ Mock-up: [proposals for version 0.3](https://claude.ai/artifact/7xTsBv4ifm3y16FB
 - **Birthday:** impossible dates (31 April, 30 February) can't be chosen; born on 29 February, she is celebrated on the 28th in other years.
 - No birth year: not needed (the greeting only uses day and month), so it isn't asked.
 - The picture's 24 teeth fit from about 6 to about 12 (the 12-year molars then make 28); the brushing zones stay the same.
+- **Version 0.3.1, updates by themselves:** a new version downloads in the background when the app is opened or comes back to the front, and the app switches to it as soon as she is on the start screen, never while brushing. From the version after the one that brings this, no more "open, wait, close, open again".

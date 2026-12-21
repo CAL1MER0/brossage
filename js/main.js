@@ -50,11 +50,39 @@ let phases;
 let journal;
 let settingsScreen;
 
+let currentScreen = null;
+let reloadWhenHome = false;
+
 function show(name) {
-  document.querySelectorAll('.screen').forEach((screen) => {
-    screen.hidden = screen.id !== `screen-${name}`;
+  currentScreen = name;
+  document.querySelectorAll('.screen').forEach((node) => {
+    node.hidden = node.id !== `screen-${name}`;
   });
   window.scrollTo(0, 0);
+  reloadIfHome();
+}
+
+/* ---------- Updates ---------- */
+
+/** Shows a newly installed version: reloads as soon as she is on the start screen, never while brushing. */
+function reloadIfHome() {
+  if (reloadWhenHome && currentScreen === 'home' && !brushing.active) window.location.reload();
+}
+
+/**
+ * A new version downloads itself in the background (sw.js) and then takes over; the app
+ * reloads to show it. Checked at each opening and each time the app comes back to the front.
+ */
+function watchForUpdates() {
+  const sw = navigator.serviceWorker;
+  if (!sw.controller) return; // first visit: this page is already the newest version
+  sw.addEventListener('controllerchange', () => {
+    reloadWhenHome = true;
+    reloadIfHome();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') sw.getRegistration().then((reg) => reg?.update()).catch(() => {});
+  });
 }
 
 /* ---------- Brushing ---------- */
@@ -391,6 +419,7 @@ async function init() {
   show('home');
 
   if ('serviceWorker' in navigator) {
+    watchForUpdates();
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   app.keepVoiceOffline();
