@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) is live since 21 December 2026.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) went live on 21 December 2026, and version 0.4 (section 14) replaced it the same day.
 
 ## 0. What changes from version 1
 
@@ -87,8 +87,9 @@ Over the 3 minutes she sees the whole mouth get clean:
   - Open-mouth view: the handle points from the head towards the front middle of that jaw (the lips).
   - Front view (teeth together): the head is on the back teeth and the handle points towards the middle and out of the mouth, slightly angled so it doesn't hide the teeth still to brush. From version 0.3 the brush stays horizontal up to the front teeth (section 13).
   - Inner surfaces of the front teeth: the brush turns upright, as the voice says.
+  - Inner surfaces of the back teeth: from version 0.4 the head is seen from the side, bristles towards the teeth (section 14).
 - **Bigger:** about twice the current size. The head covers about one big molar, the handle is thicker, and a white outline makes it stand out on the pink and red.
-- The movement animation stays: back and forth (chewing), small circles (outer), sweeping from gum to tooth (inner).
+- The movement animation stays: back and forth (chewing), small circles (outer), sweeping from gum to tooth (inner). From version 0.4 the circles reach the gums (section 14).
 - I'll send you screenshots of every zone before uploading.
 - Shown in the mock-up (link in 4.1): head about 54 × 27 (was 42 × 20), handle about 168 × 15 (was 110 × 11), white outline and a soft shadow, not see-through.
 
@@ -107,7 +108,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 - Because the timing of every file is known in advance, the talking can be planned so that nothing overlaps and there are no long silences (section 6).
 - Size: 180 short files per voice, about 2.8 MB per voice. The chosen voice is kept on the phone for offline use.
 - Changing a sentence means generating its file again. I do that, then upload a new version; it can't be done from the phone.
-- If a file can't be played, that sentence is left out; the picture still shows where to brush. The iPhone's built-in voice is never used (it once started talking over the chosen voice, 22 December).
+- If a file can't be played, that sentence is left out; the picture still shows where to brush. The iPhone's built-in voice is never used (it once started talking over the chosen voice, 21 December).
 - Settings: the voice picker becomes a choice among the three voices. No volume setting (the phone's volume buttons do that) and no speed setting: speed is decided when the files are generated.
 
 ### 5.2 Decisions needed
@@ -232,4 +233,11 @@ Mock-up: [proposals for version 0.3](https://claude.ai/artifact/7xTsBv4ifm3y16FB
 - **Birthday:** impossible dates (31 April, 30 February) can't be chosen; born on 29 February, she is celebrated on the 28th in other years.
 - No birth year: not needed (the greeting only uses day and month), so it isn't asked.
 - The picture's 24 teeth fit from about 6 to about 12 (the 12-year molars then make 28); the brushing zones stay the same.
-- **Version 0.3.1, updates by themselves:** a new version downloads in the background when the app is opened or comes back to the front, and the app switches to it as soon as she is on the start screen, never while brushing. From the version after the one that brings this, no more "open, wait, close, open again".
+
+## 14. Version 0.4 (agreed and live 21 December)
+
+Mock-up: [proposals for version 0.4](https://claude.ai/artifact/4uYmEAJ7C5qyzkDhX2aSSW).
+
+- **Updates by themselves** (first built as 0.3.1): a new version downloads in the background when the app is opened or comes back to the front, and the app switches to it as soon as she is on the start screen, never while brushing. 0.4 itself still needs the old "open, wait, close, open again" once; after that, no more.
+- **Inner side of the back teeth:** the brush head is seen from the side, lying along the teeth with the handle towards the front: a narrow head with long bristles (about twice as long as the head is thick, drawn as fine strands). Two strokes a second: the tips start on the gum, stroke up to the side of the teeth, rest there a moment and go back. They touch the side of the teeth and never cover them. From the canine to the middle, the brush is shown as before (upright, seen from the bristles). The chewing surfaces are unchanged.
+- **Outer sides, circles from gum to gum:** at the top and the bottom of each circle the bristles reach the same small way (5 points of the picture) onto the gum above and below, at every tooth. The front teeth are drawn bigger, so the circles grow towards the front (about 16 points tall at the back teeth, 39 at the front teeth; 12 everywhere in 0.3). Two circles a second (0.3: 1.6).
