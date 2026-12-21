@@ -6,6 +6,7 @@
  */
 import { audioContext, audioOutput } from './sound.js';
 import { estimateSec } from './talk.js';
+import { NAMESPACE } from './env.js';
 
 export const VOICES = [
   { id: 'naturelle', label: 'Naturelle' },
@@ -13,7 +14,7 @@ export const VOICES = [
   { id: 'robot', label: 'Robot' },
 ];
 export const DEFAULT_VOICE = 'naturelle';
-export const AUDIO_CACHE = 'brossage-audio';
+export const AUDIO_CACHE = `${NAMESPACE}-audio`;
 
 function decode(ctx, data) {
   // Older Safari only has the callback form.

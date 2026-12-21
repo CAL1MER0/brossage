@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built and tested (section 11). Version 1 (the prototype tested on 21 December) stays live until you say to put 0.2 live.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept.
 
 ## 0. What changes from version 1
 
@@ -197,7 +197,7 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 3. ~~You try the visual mock-up and choose~~: germs and "ting" chosen (section 4.1, 4.3).
 4. ~~I write the full script with all its wordings~~ ([script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q)); ~~you review it~~ (the dentist still to come).
 5. ~~I build the visual changes and send screenshots of every zone.~~
-6. ~~I make the sound files, build everything and test it~~; upload version 0.2 once you say so.
+6. ~~I make the sound files, build everything and test it; upload version 0.2 once you say so~~: live on 21 December.
 
 ## 12. Decisions needed
 
@@ -214,7 +214,8 @@ Decided:
 - One child in this version (section 9).
 - Script: reviewed; Christmas left out (nothing religious); a few tips added as fillers (section 6). The other questions at the end of the script kept their suggested answers: countdown and goodbye lines kept, « microbes ».
 
+- Version 0.2 put live on 21 December.
+
 Still open:
 
-1. **Go-ahead to put version 0.2 live.**
-2. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist.
+1. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist.

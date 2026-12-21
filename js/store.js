@@ -6,15 +6,16 @@
  * child's id and an updatedAt timestamp, which is what such a sync needs to merge.
  */
 import { dateKey, slotFor, toLocalISO } from './time.js';
+import { NAMESPACE } from './env.js';
 
 export const SCHEMA_VERSION = 1;
 export const STATUSES = ['in_progress', 'completed', 'interrupted'];
 export const SLOTS = ['morning', 'evening'];
 
 const KEYS = {
-  log: 'brossage.log.v1',
-  profiles: 'brossage.profiles.v1',
-  settings: 'brossage.settings.v1',
+  log: `${NAMESPACE}.log.v1`,
+  profiles: `${NAMESPACE}.profiles.v1`,
+  settings: `${NAMESPACE}.settings.v1`,
 };
 
 function readJSON(storage, key, fallback) {

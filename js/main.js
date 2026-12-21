@@ -1,4 +1,5 @@
 import { APP_VERSION } from './version.js';
+import { IS_PREVIEW } from './env.js';
 import { BrushingSession } from './session.js';
 import { SpeechVoice } from './speech.js';
 import { fanfare, ting, unlockAudio } from './sound.js';
@@ -363,7 +364,7 @@ async function init() {
     if (document.visibilityState === 'hidden') brushing.pause();
   });
 
-  $('#app-version').textContent = APP_VERSION;
+  $('#app-version').textContent = IS_PREVIEW ? `${APP_VERSION} (copie de test)` : APP_VERSION;
   await refreshHome();
   show('home');
 

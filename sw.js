@@ -1,9 +1,13 @@
 // Offline support: every file of the app is cached on first visit.
 // Bump the version (and APP_VERSION in js/version.js) on each release so phones fetch the new files.
-const CACHE_NAME = 'brossage-0.2.0';
+// A test copy in a …/preview/ folder uses its own caches (same rule as js/env.js).
+const NAMESPACE = /\/preview\//.test(self.location.pathname) ? 'brossage-test' : 'brossage';
+const CACHE_NAME = `${NAMESPACE}-0.2.0`;
 // Voice recordings: kept across versions. Their URLs carry a fingerprint (?h=…), so a changed
 // recording is a new URL; the app removes the ones no longer used (voice.js keepOffline).
-const AUDIO_CACHE = 'brossage-audio';
+const AUDIO_CACHE = `${NAMESPACE}-audio`;
+// Only this copy's own old versions are removed, never the other copy's caches.
+const OWN_VERSION = new RegExp(`^${NAMESPACE}-\\d`);
 
 const ASSETS = [
   './',
@@ -17,6 +21,7 @@ const ASSETS = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'js/backup.js',
+  'js/env.js',
   'js/journal.js',
   'js/main.js',
   'js/mouth.js',
@@ -34,7 +39,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  // 'reload': fetch fresh copies, never a file the phone still holds from the previous version.
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))),
+  );
   self.skipWaiting();
 });
 
@@ -43,7 +51,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME && key !== AUDIO_CACHE).map((key) => caches.delete(key))),
+        Promise.all(keys.filter((key) => OWN_VERSION.test(key) && key !== CACHE_NAME).map((key) => caches.delete(key))),
       )
       .then(() => self.clients.claim()),
   );

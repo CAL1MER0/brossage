@@ -13,7 +13,7 @@ const assets = JSON.parse(
 );
 
 test('the offline cache name follows the app version', () => {
-  assert.match(sw, new RegExp(`CACHE_NAME = 'brossage-${APP_VERSION.replace(/\./g, '\\.')}'`));
+  assert.match(sw, new RegExp(`CACHE_NAME = \`\\$\\{NAMESPACE\\}-${APP_VERSION.replace(/\./g, '\\.')}\``));
   const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
   assert.equal(pkg.version, APP_VERSION);
 });

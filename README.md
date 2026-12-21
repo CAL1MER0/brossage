@@ -55,3 +55,13 @@ npm test             # unit tests (Node 20+)
 npm run e2e          # full run in Chromium emulating an iPhone (needs Playwright)
 npm run icons        # re-render the PNG icons from icons/icon.svg (needs Playwright)
 ```
+
+### Trying a version before it goes live
+
+A copy of the app placed in a `preview/` folder (served at `…/brossage/preview/`) keeps its own
+calendar, settings and offline files (`brossage-test.*` instead of `brossage.*`, see `js/env.js`
+and `sw.js`) and shows "copie de test" next to the version number in Settings. To let someone try a
+new version on their phone: copy the app files into `preview/` on `main`, rename the copy in its
+`index.html` and `manifest.webmanifest` (e.g. "Brossage test"), and delete the folder once the
+version is live.
+

@@ -19,7 +19,8 @@ const TYPES = {
 
 function serve() {
   const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(req.url.split('?')[0]);
+    // The same files are also served under /preview/, like the test copy on GitHub Pages.
+    const url = decodeURIComponent(req.url.split('?')[0]).replace(/^\/preview\//, '/');
     const file = path.join(root, url.endsWith('/') ? `${url}index.html` : url);
     if (!file.startsWith(root) || !fs.existsSync(file)) {
       res.writeHead(404).end();
@@ -313,6 +314,31 @@ async function main() {
   await page2.click('#btn-start');
   await page2.waitForFunction(() => window.__played.length >= 4, null, { timeout: 30_000 });
   assert.ok((await page2.evaluate(() => window.__played[3].id)).startsWith('z1-where-'));
+
+  // --- The test copy (…/preview/) next to it: its own calendar, settings and offline files ---
+  await offline.setOffline(false);
+  const page3 = await offline.newPage();
+  page3.on('pageerror', (e) => errors.push(e.message));
+  await page3.addInitScript(fakeAudio, manifest.voices);
+  await page3.goto(`${base}preview/`);
+  await page3.waitForSelector('#screen-home:not([hidden])');
+  await page3.evaluate(() => navigator.serviceWorker.ready);
+  assert.match(await page3.textContent('#app-version'), /test/);
+  await page3.click('#btn-start');
+  await page3.waitForFunction(() => window.__played.length >= 1, null, { timeout: 30_000 });
+  const logs = await page3.evaluate(() => ({
+    test: Object.keys(JSON.parse(localStorage.getItem('brossage-test.log.v1') || '{}')).length,
+    real: Object.keys(JSON.parse(localStorage.getItem('brossage.log.v1') || '{}')).length,
+  }));
+  assert.equal(logs.test, 1, 'the test session is in the test calendar');
+  assert.equal(logs.real, 1, 'the real calendar still has only its own session');
+  for (let i = 0; i < 120; i += 1) {
+    const names = await page3.evaluate(() => caches.keys());
+    if (names.includes('brossage-test-audio') && names.includes('brossage-test-0.2.0')) break;
+    await page3.waitForTimeout(500);
+  }
+  const names = (await page3.evaluate(() => caches.keys())).sort();
+  assert.deepEqual(names, ['brossage-0.2.0', 'brossage-audio', 'brossage-test-0.2.0', 'brossage-test-audio'], 'both copies keep their own caches');
   await offline.close();
 
   assert.deepEqual(errors, [], 'no JavaScript errors');
