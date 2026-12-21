@@ -1,41 +1,70 @@
-/** A short two-note chime at each change of zone (generated, no audio file). */
-export class Chime {
-  constructor() {
-    this.ctx = null;
-  }
+/**
+ * The app's one audio output, shared by the voice and the little sounds.
+ * The "ting" (a tooth turns clean) and the end fanfare are made here, without sound files.
+ */
 
-  /** Must be called from a tap: iOS only allows sound that a tap started. */
-  unlock() {
-    try {
-      // Ask iOS (Safari 17+) to play sound even when the silent switch is on.
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    } catch {
-      /* not supported */
-    }
-    const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!this.ctx) this.ctx = new AudioCtx();
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-  }
+let ctx = null;
+let master = null;
 
-  play() {
-    const ctx = this.ctx;
-    if (!ctx || ctx.state !== 'running') return;
-    const t0 = ctx.currentTime;
-    [
-      [880, 0],
-      [1318.5, 0.14],
-    ].forEach(([freq, delay]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t0 + delay);
-      gain.gain.exponentialRampToValueAtTime(0.18, t0 + delay + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + 0.45);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t0 + delay);
-      osc.stop(t0 + delay + 0.5);
-    });
+/** Must be called from a tap: iOS only allows sound that a tap started. */
+export function unlockAudio() {
+  try {
+    // Ask iOS (Safari 17+) to play sound even when the silent switch is on.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch {
+    /* not supported */
   }
+  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!ctx) {
+    ctx = new AudioCtx();
+    master = ctx.createGain();
+    master.gain.value = 1;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
+  return ctx;
+}
+
+export function audioContext() {
+  return ctx;
+}
+
+export function audioOutput() {
+  return master;
+}
+
+function note(freq, when, { type = 'sine', vol = 0.15, decay = 0.55, attack = 0.006 } = {}) {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(vol, when + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+  osc.connect(gain).connect(master);
+  osc.start(when);
+  osc.stop(when + decay + 0.05);
+}
+
+const ready = () => ctx && ctx.state === 'running';
+
+/** A soft high "ting" with the sparkle of a tooth turning clean. */
+export function ting(offsetSec = 0) {
+  if (!ready()) return;
+  const when = ctx.currentTime + 0.02 + offsetSec;
+  note(1568, when, { vol: 0.12, decay: 0.5 });
+  note(3136, when, { vol: 0.03, decay: 0.3 });
+  note(2349, when + 0.07, { vol: 0.1, decay: 0.6 });
+  note(4699, when + 0.07, { vol: 0.02, decay: 0.3 });
+}
+
+/** Four rising notes and a shimmer, at the end of the 3 minutes (about 1.5 s). */
+export function fanfare() {
+  if (!ready()) return;
+  const when = ctx.currentTime + 0.03;
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) =>
+    note(freq, when + i * 0.12, { type: 'triangle', vol: 0.16, decay: i === 3 ? 1.4 : 0.5 }),
+  );
+  note(2093, when + 0.5, { vol: 0.06, decay: 1.2 });
 }

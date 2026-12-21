@@ -106,7 +106,8 @@ test('a completed session wins over an interrupted one in the same slot', () => 
 
 test('settings have defaults and remember changes', () => {
   const settings = new LocalSettingsStore(new MemoryStorage());
-  assert.equal(settings.get().rate, 0.95);
-  settings.set({ rate: 1.1, voiceURI: 'x' });
-  assert.deepEqual(settings.get(), { rate: 1.1, voiceURI: 'x' });
+  assert.deepEqual(settings.get(), { voice: 'naturelle', lastLines: [] });
+  settings.set({ voice: 'robot' });
+  settings.set({ lastLines: ['enc-01'] });
+  assert.deepEqual(settings.get(), { voice: 'robot', lastLines: ['enc-01'] });
 });

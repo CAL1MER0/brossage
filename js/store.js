@@ -178,7 +178,8 @@ export class LocalProfileStore {
   }
 }
 
-export const DEFAULT_SETTINGS = { voiceURI: null, rate: 0.95 };
+/** voice: chosen voice (voice.js); lastLines: lines said last time, avoided next time. */
+export const DEFAULT_SETTINGS = { voice: 'naturelle', lastLines: [] };
 
 export class LocalSettingsStore {
   constructor(storage) {

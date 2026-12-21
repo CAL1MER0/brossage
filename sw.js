@@ -1,13 +1,17 @@
 // Offline support: every file of the app is cached on first visit.
 // Bump the version (and APP_VERSION in js/version.js) on each release so phones fetch the new files.
-const CACHE_NAME = 'brossage-0.1.0';
+const CACHE_NAME = 'brossage-0.2.0';
+// Voice recordings: kept across versions. Their URLs carry a fingerprint (?h=…), so a changed
+// recording is a new URL; the app removes the ones no longer used (voice.js keepOffline).
+const AUDIO_CACHE = 'brossage-audio';
 
 const ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/app.css',
-  'data/sequence.json',
+  'data/script.json',
+  'audio/voices.json',
   'icons/icon.svg',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
@@ -21,9 +25,11 @@ const ASSETS = [
   'js/sound.js',
   'js/speech.js',
   'js/store.js',
+  'js/talk.js',
   'js/time.js',
   'js/ui.js',
   'js/version.js',
+  'js/voice.js',
   'js/wakelock.js',
 ];
 
@@ -36,14 +42,31 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE_NAME && key !== AUDIO_CACHE).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
+/** A voice recording: from the phone if it's there, else downloaded once and kept. */
+async function audioFile(request) {
+  const cache = await caches.open(AUDIO_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
+    event.respondWith(audioFile(request));
+    return;
+  }
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(request)),
   );

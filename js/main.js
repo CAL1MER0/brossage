@@ -1,7 +1,9 @@
 import { APP_VERSION } from './version.js';
 import { BrushingSession } from './session.js';
 import { SpeechVoice } from './speech.js';
-import { Chime } from './sound.js';
+import { fanfare, ting, unlockAudio } from './sound.js';
+import { VoicePlayer } from './voice.js';
+import { LinePicker, planBrushing, planEnd, planIntro, planResume } from './talk.js';
 import { ScreenAwake } from './wakelock.js';
 import { MouthView } from './mouth.js';
 import { Ring, PhaseStrip, injectIcons } from './ui.js';
@@ -12,29 +14,32 @@ import { dateKey, formatClock, toLocalISO } from './time.js';
 
 const $ = (selector) => document.querySelector(selector);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Saves the time brushed so far at least this often (ms), in case the app is closed. */
 const SAVE_EVERY_MS = 5000;
+/** A line that comes due later than this (s) is skipped, unless it says where to brush. */
+const LATE_SEC = 1.5;
 
 const app = {
   version: APP_VERSION,
-  sequence: null,
+  script: null,
   child: null,
-  voice: new SpeechVoice(),
-  chime: new Chime(),
+  today: {},
+  speech: new SpeechVoice(),
+  voice: null,
   awake: new ScreenAwake(),
   log: new LocalLogStore(localStorage),
   profiles: new LocalProfileStore(localStorage),
   settings: new LocalSettingsStore(localStorage),
 
-  /** Fills in {name}: "Coucou{name} !" → "Coucou Léa !" or "Coucou !" */
-  lineFor(line) {
-    const name = app.child?.name?.trim();
-    return { ...line, text: line.text.replaceAll('{name}', name ? ` ${name}` : '') };
-  },
-
   onChildChanged() {
     refreshHome();
+  },
+
+  /** Sounds of the chosen voice kept on the phone for offline use (in the background). */
+  keepVoiceOffline() {
+    setTimeout(() => app.voice.keepOffline().catch(() => {}), 1500);
   },
 };
 
@@ -59,6 +64,7 @@ class Brushing {
     this.entry = null;
     this.intro = false;
     this.paused = false;
+    this.finishedAt = null;
     this.timer = null;
     this.frame = null;
     this.lastSave = 0;
@@ -68,35 +74,61 @@ class Brushing {
     return !!this.session;
   }
 
-  /** Called directly from the Start tap: sound and voice must be started inside it (iOS). */
+  /** Called directly from the Start tap: sound must be started inside it (iOS). */
   start() {
     if (this.active) return;
-    app.chime.unlock();
+    unlockAudio();
     app.awake.enable();
-    app.voice.cancel();
+    app.voice.stop();
+    this.stopDrawing();
 
-    this.session = new BrushingSession(app.sequence, { onEvent: (event) => this.onEvent(event) });
-    this.phaseBounds = app.sequence.phases.map((_, i) => {
+    const now = new Date();
+    const { script, voice } = app;
+    this.session = new BrushingSession(script, { onEvent: (event) => this.onEvent(event) });
+    this.totalSec = this.session.totalSec;
+    this.phaseBounds = script.phases.map((_, i) => {
       const zones = this.session.zones.filter((z) => z.phaseIndex === i);
       return { start: zones[0].start, end: zones[zones.length - 1].end };
     });
-    this.entry = createEntry({ childId: app.child.id, plannedSec: this.session.totalSec, appVersion: APP_VERSION });
+
+    // Everything the voice will say this time, picked now (and not the same as last time).
+    this.picker = new LinePicker({ avoid: app.settings.get().lastLines || [] });
+    const introIds = planIntro(script, this.picker, {
+      date: now,
+      birthday: app.child.birthday || null,
+      morningDone: app.today.morning === 'completed',
+    });
+    this.talk = planBrushing(script, this.picker, { duration: (id) => voice.duration(id) });
+    this.talkIndex = 0;
+    this.endIds = planEnd(script, this.picker, { date: now });
+    app.settings.set({ lastLines: [...this.picker.used] });
+
+    const before = voice.extra('before');
+    const after = voice.extra('after');
+    const intro = [before, ...introIds].filter(Boolean);
+    voice.preload(intro).then(() => voice.preload([...this.talk.map((l) => l.id), ...this.endIds, after]));
+
+    this.entry = createEntry({ childId: app.child.id, plannedSec: this.totalSec, appVersion: APP_VERSION, start: now });
     app.log.put(this.entry);
 
     this.intro = true;
     this.paused = false;
-    mouth.clear();
+    this.finishedAt = null;
+    this.lastT = 0;
+    this.wall = 0;
+    mouth.setup(this.session.zones);
     mouth.setPaused(false);
     phases.set(-1);
     ring.set([0, 0, 0]);
-    $('#ring-time').textContent = formatClock(this.session.totalSec);
+    $('#ring-time').textContent = formatClock(this.totalSec);
     $('#pause-overlay').hidden = true;
+    $('#btn-pause').hidden = false;
     show('brush');
-
-    const introSpoken = app.voice.say(app.lineFor(app.sequence.intro), { mode: 'flush' });
     this.loop();
-    // The 3 minutes start once the intro has been said (or after a while if the voice doesn't answer).
-    Promise.race([introSpoken, delay(app.voice.supported ? 9000 : 1500)]).then(() => {
+
+    // The 3 minutes start once the introduction has been said (or after a while if it doesn't play).
+    const longest = intro.reduce((sum, id) => sum + voice.duration(id) + 0.5, 6);
+    Promise.race([voice.sayAll(intro), delay(longest * 1000)]).then(() => {
       if (this.intro && !this.paused && this.active) this.beginTimer();
     });
   }
@@ -105,32 +137,33 @@ class Brushing {
     this.intro = false;
     this.lastSave = performance.now();
     this.session.start(performance.now());
-    this.timer = setInterval(() => {
-      if (!this.session) return;
-      const now = performance.now();
-      this.session.tick(now);
-      if (this.session && now - this.lastSave > SAVE_EVERY_MS) this.save();
-    }, 200);
+    this.timer = setInterval(() => this.tick(), 100);
+  }
+
+  tick() {
+    if (!this.session) return;
+    const now = performance.now();
+    this.session.tick(now);
+    if (!this.session) return; // finished during this tick
+    this.speak(this.session.elapsedSec(now));
+    if (now - this.lastSave > SAVE_EVERY_MS) this.save();
+  }
+
+  /** Says the planned lines that are due. */
+  speak(elapsed) {
+    while (this.talkIndex < this.talk.length && this.talk[this.talkIndex].at <= elapsed) {
+      const line = this.talk[this.talkIndex];
+      this.talkIndex += 1;
+      if (line.keep) app.voice.say(line.id);
+      else if (!app.voice.busy && elapsed - line.at <= LATE_SEC) app.voice.say(line.id);
+    }
   }
 
   onEvent(event) {
     switch (event.type) {
       case 'zone':
-        mouth.showZone(event.zone);
         phases.set(event.zone.phaseIndex);
-        if (event.zone !== this.session.zones[0]) app.chime.play();
-        app.voice.say(app.lineFor(event.zone.say), { mode: 'flush' });
         this.save();
-        break;
-      case 'cue':
-        app.voice.say(app.lineFor(event.line));
-        break;
-      case 'encourage':
-        app.voice.say(app.lineFor(event.line), { mode: 'ifIdle' });
-        break;
-      case 'resumed':
-        app.voice.say(app.lineFor(app.sequence.resume), { mode: 'flush' });
-        app.voice.say(app.lineFor(event.zone.short));
         break;
       case 'finished':
         this.finish();
@@ -143,7 +176,7 @@ class Brushing {
   pause() {
     if (!this.active || this.paused) return;
     this.paused = true;
-    app.voice.cancel();
+    app.voice.stop();
     if (!this.intro) this.session.pause(performance.now());
     mouth.setPaused(true);
     $('#pause-overlay').hidden = false;
@@ -153,13 +186,17 @@ class Brushing {
   /** Called from the Resume tap. */
   resume() {
     if (!this.active || !this.paused) return;
-    app.chime.unlock();
+    unlockAudio();
     app.awake.enable();
     this.paused = false;
     mouth.setPaused(false);
     $('#pause-overlay').hidden = true;
-    if (this.intro) this.beginTimer();
-    else this.session.resume(performance.now());
+    if (this.intro) {
+      this.beginTimer();
+      return;
+    }
+    this.session.resume(performance.now());
+    app.voice.sayAll(planResume(app.script, this.picker, this.session.zoneIndex));
   }
 
   stop() {
@@ -168,20 +205,35 @@ class Brushing {
     if (!window.confirm('Arrêter le brossage ?')) return;
     if (!this.intro) this.session.stop(performance.now());
     this.end('interrupted');
-    app.voice.cancel();
+    app.voice.stop();
+    this.stopDrawing();
     refreshHome();
     show('home');
   }
 
   finish() {
     this.end('completed');
-    app.voice.say(app.lineFor(app.sequence.end), { mode: 'flush' });
-    celebrate();
+    this.finishedAt = performance.now();
+    app.voice.stop();
+    phases.set(3);
+    $('#btn-pause').hidden = true;
+    fanfare();
+    const [ending, ...rest] = this.endIds;
+    const after = app.voice.extra('after');
+    const finishedAt = this.finishedAt;
+    // The clean teeth sparkle while "bravo" is said, then the Bravo screen.
+    delay(1300)
+      .then(() => Promise.race([app.voice.say(ending), delay(6000)]))
+      .then(() => {
+        if (this.finishedAt !== finishedAt) return; // a new session has started
+        this.stopDrawing();
+        celebrate();
+        app.voice.sayAll([...rest, after]);
+      });
   }
 
   end(status) {
     clearInterval(this.timer);
-    cancelAnimationFrame(this.frame);
     this.timer = null;
     app.awake.disable();
     const now = new Date();
@@ -205,19 +257,35 @@ class Brushing {
     app.log.put(this.entry);
   }
 
-  /** Animation: ring, remaining time, brush. */
+  /** Animation: ring, remaining time, mouth picture, and a "ting" for each tooth turning clean. */
   loop() {
-    const draw = () => {
-      if (!this.session) return;
-      const now = performance.now();
-      const elapsed = this.session.elapsedSec(now);
-      ring.set(this.phaseBounds.map((b) => (elapsed - b.start) / (b.end - b.start)));
-      $('#ring-time').textContent = formatClock(this.session.totalSec - elapsed);
-      const zone = this.session.zone;
-      if (zone && !this.paused) mouth.render((elapsed - zone.start) / zone.seconds, now);
+    let last = null;
+    const draw = (now) => {
+      const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000);
+      last = now;
+      let t;
+      if (this.finishedAt != null) t = this.totalSec + (now - this.finishedAt) / 1000;
+      else if (this.session) t = this.session.elapsedSec(now);
+      else return;
+      if (!this.paused) this.wall += dt;
+      const shown = Math.min(t, this.totalSec);
+      ring.set(this.phaseBounds.map((b) => (shown - b.start) / (b.end - b.start)));
+      $('#ring-time').textContent = formatClock(this.totalSec - shown);
+      mouth.render(t, this.wall, { still: this.intro || this.paused || reducedMotion() });
+      if (!this.intro && !this.paused) {
+        const count = mouth.tingsBetween(this.lastT, t);
+        for (let i = 0; i < count; i += 1) ting(i * 0.12);
+      }
+      this.lastT = t;
       this.frame = requestAnimationFrame(draw);
     };
     this.frame = requestAnimationFrame(draw);
+  }
+
+  stopDrawing() {
+    cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.finishedAt = null;
   }
 }
 
@@ -243,10 +311,10 @@ function celebrate() {
 async function refreshHome() {
   const name = app.child?.name?.trim();
   $('#home-greeting').textContent = name ? `Coucou ${name} !` : 'Coucou !';
-  const today = summarize(await app.log.list())[dateKey(new Date())] || {};
+  app.today = summarize(await app.log.list())[dateKey(new Date())] || {};
   for (const slot of ['morning', 'evening']) {
     const node = document.querySelector(`.today-slot[data-slot="${slot}"]`);
-    node.className = `today-slot ${today[slot] || 'none'}`;
+    node.className = `today-slot ${app.today[slot] || 'none'}`;
   }
 }
 
@@ -258,27 +326,31 @@ async function init() {
   ring = new Ring($('#ring'), 3);
   phases = new PhaseStrip($('#phases'));
   journal = new Journal({ root: $('#screen-journal'), log: app.log });
-  settingsScreen = new SettingsScreen({ root: $('#screen-settings'), app });
 
-  const response = await fetch('data/sequence.json');
-  app.sequence = await response.json();
+  const response = await fetch('data/script.json');
+  app.script = await response.json();
+  app.voice = await new VoicePlayer({ script: app.script, speech: app.speech }).init();
+  app.voice.setVoice(app.settings.get().voice);
   app.child = await app.profiles.current();
   await app.log.closeUnfinished();
+  settingsScreen = new SettingsScreen({ root: $('#screen-settings'), app });
 
-  app.voice.loadVoices().then(() => app.voice.configure(app.settings.get()));
+  // The built-in voice is only a fallback, for a line whose sound file can't be played.
+  app.speech.loadVoices().then(() => app.speech.configure({}));
 
   $('#btn-start').addEventListener('click', () => brushing.start());
   $('#btn-pause').addEventListener('click', () => brushing.pause());
   $('#btn-resume').addEventListener('click', () => brushing.resume());
   $('#btn-stop').addEventListener('click', () => brushing.stop());
   $('#btn-done-home').addEventListener('click', () => {
-    app.voice.cancel();
+    app.voice.stop();
     refreshHome();
     show('home');
   });
   document.querySelectorAll('[data-nav]').forEach((button) => {
     button.addEventListener('click', async () => {
       const target = button.dataset.nav;
+      if (target !== 'settings') app.voice.stop();
       if (target === 'journal') await journal.open();
       if (target === 'settings') await settingsScreen.open();
       if (target === 'home') await refreshHome();
@@ -298,6 +370,7 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+  app.keepVoiceOffline();
 }
 
 init();

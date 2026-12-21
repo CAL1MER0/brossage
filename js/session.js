@@ -4,24 +4,21 @@
  * The caller drives it with tick(now) (now = milliseconds from a monotonic clock)
  * and reacts to the events it reports through onEvent:
  *   zone       a new zone starts              { zone, phaseChanged }
- *   cue        a timed hint inside a zone     { zone, line }
- *   encourage  a moment for encouragement    { zone, line }
  *   paused / resumed / stopped / finished    { zone }
+ * What the voice says is planned separately (talk.js) on the same clock: elapsedSec().
  */
 
-/** Hints older than this (seconds) are dropped instead of spoken late. */
-const STALE_AFTER_SEC = 2;
-
-/** Flattens the phases of a sequence into zones with absolute start/end times. */
-export function flattenZones(sequence) {
+/** Flattens the phases of the script into zones with absolute start/end times (seconds). */
+export function flattenZones(script) {
   const zones = [];
   let start = 0;
-  sequence.phases.forEach((phase, phaseIndex) => {
+  script.phases.forEach((phase, phaseIndex) => {
     phase.zones.forEach((zone, indexInPhase) => {
       zones.push({
         ...zone,
         phase,
         phaseIndex,
+        index: zones.length,
         firstOfPhase: indexInPhase === 0,
         start,
         end: start + zone.seconds,
@@ -32,23 +29,9 @@ export function flattenZones(sequence) {
   return { zones, totalSec: start };
 }
 
-/** For each phase, picks one zone (among those with encourageAt) and one line. */
-function pickEncouragements(sequence, zones, random) {
-  const pool = [...(sequence.encouragements || [])];
-  const byZone = new Map();
-  sequence.phases.forEach((phase, phaseIndex) => {
-    const candidates = zones.filter((z) => z.phaseIndex === phaseIndex && typeof z.encourageAt === 'number');
-    if (!candidates.length || !pool.length) return;
-    const zone = candidates[Math.floor(random() * candidates.length)];
-    const [line] = pool.splice(Math.floor(random() * pool.length), 1);
-    byZone.set(zone.id, { at: zone.encourageAt, line });
-  });
-  return byZone;
-}
-
 export class BrushingSession {
-  constructor(sequence, { onEvent = () => {}, random = Math.random } = {}) {
-    const { zones, totalSec } = flattenZones(sequence);
+  constructor(script, { onEvent = () => {} } = {}) {
+    const { zones, totalSec } = flattenZones(script);
     this.zones = zones;
     this.totalSec = totalSec;
     this.onEvent = onEvent;
@@ -56,8 +39,6 @@ export class BrushingSession {
     this.activeMs = 0; // time brushed before the current run
     this.runningSince = null;
     this.zoneIndex = -1;
-    this.fired = new Set();
-    this.encouragements = pickEncouragements(sequence, zones, random);
   }
 
   get zone() {
@@ -111,7 +92,6 @@ export class BrushingSession {
       this._emit({ type: 'finished', zone: this.zone });
       return;
     }
-
     const index = this.zones.findIndex((z) => elapsed < z.end);
     if (index !== this.zoneIndex) {
       const previous = this.zone;
@@ -122,22 +102,6 @@ export class BrushingSession {
         phaseChanged: !previous || previous.phaseIndex !== this.zone.phaseIndex,
       });
     }
-
-    const zone = this.zone;
-    const offset = elapsed - zone.start;
-    for (const cue of zone.cues || []) {
-      this._fireOnce(`cue:${zone.id}:${cue.at}`, cue.at, offset, { type: 'cue', zone, line: cue });
-    }
-    const enc = this.encouragements.get(zone.id);
-    if (enc) {
-      this._fireOnce(`enc:${zone.id}`, enc.at, offset, { type: 'encourage', zone, line: enc.line });
-    }
-  }
-
-  _fireOnce(key, at, offset, event) {
-    if (offset < at || this.fired.has(key)) return;
-    this.fired.add(key);
-    if (offset - at <= STALE_AFTER_SEC) this._emit(event);
   }
 
   _emit(event) {

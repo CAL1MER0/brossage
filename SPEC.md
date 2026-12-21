@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: draft for review · 21 December 2026. Version 1 (the prototype tested on 21 December) is live; nothing in the app changes until this version is agreed.
+Status: agreed · 21 December 2026. Version 0.2 is built and tested (section 11). Version 1 (the prototype tested on 21 December) stays live until you say to put 0.2 live.
 
 ## 0. What changes from version 1
 
@@ -105,7 +105,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 - **Sound files instead of the iPhone's built-in voice.** Every sentence is generated in advance with a natural synthetic voice (the Kokoro engine) and included in the app as a small audio file. It works offline, and sounds the same on every phone.
 - A **character effect** (higher, lower, robot…) can be applied to the voice. Samples to listen to: [voice samples page](https://claude.ai/artifact/EUauJXrTCEft1tVsiA6Bhm).
 - Because the timing of every file is known in advance, the talking can be planned so that nothing overlaps and there are no long silences (section 6).
-- Estimated size: about 200 short files per voice, around 5 MB per voice, stored on the phone with the app.
+- Size: 180 short files per voice, about 2.8 MB per voice. The chosen voice is kept on the phone for offline use.
 - Changing a sentence means generating its file again. I do that, then upload a new version; it can't be done from the phone.
 - If a file fails to play, the app falls back to the iPhone's built-in voice for that sentence.
 - Settings: the voice picker becomes a choice among the three voices. No volume setting (the phone's volume buttons do that) and no speed setting: speed is decided when the files are generated.
@@ -118,7 +118,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
   |---|---|---|
   | **Naturelle** | chosen (round 1) | no effect |
   | **Souris** | chosen (round 1) | pitch and voice size raised 8 semitones, tempo ×1.08 |
-  | **Robot** | chosen (round 4, option 1) | male voice: `ff_siwis` made male with Praat "Change gender" (resonances ×0.84). Then: melody flattened to one note at 150 Hz (Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps at the start (880 → 660 Hz) and end (660 → 990 Hz) |
+  | **Robot** | chosen (round 4, option 1) | male voice: `ff_siwis` made male with Praat "Change gender" (resonances ×0.84). Then: melody flattened to one note at 150 Hz (Praat); half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB; square-wave beeps (880 → 660 Hz, 660 → 990 Hz) before the introduction and after the goodbye, not on every line |
 - The natural voice's intonation is limited by the free engine. Voices with native French (or Swiss French) intonation would need an online service such as Google or Microsoft (account and key); the mouse and robot effects work on any voice.
 - **Decided: her first name is shown on screen only, not spoken** (for example « Bravo, [prénom] ! » on screen). With sound files, the name would have to be generated as a file and would sit, as audio, on a public website. The name stays only on the phone.
 
@@ -128,6 +128,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 - Each zone follows a **timeline**: where and how at the start, then gentle reminders that say the same thing in other words, then encouragement or progress.
 - Every line has **3–4 different wordings**, picked at random without repeating in the same session, so it never sounds the same twice in a row.
 - **Progress lines:** "une minute de faite", "plus qu'une minute", "encore dix secondes", "dernière dent !" and similar.
+- **Advice (new):** about four short tips per session, in place of an encouragement or germ line: « N'appuie pas trop fort », « Ne mâchouille pas ta brosse », « Respire tranquillement par le nez »… (8 tips in the script).
 - Content stays within what the dentist validates: location, movement, encouragement. No new instructions.
 
 **Example timeline: zone 1 (chewing surfaces, top right, 15 s)**
@@ -159,7 +160,7 @@ Elements that change with the day; the rest stays the same each time, so the rou
 | Element | Varies by | Examples |
 |---|---|---|
 | Greeting | day of the week, morning or evening | « Joyeux lundi ! », « Vendredi, bientôt le week-end ! »; morning: « Bien dormi ? On réveille les dents ! »; evening: « On fait les dents toutes propres pour la nuit. » |
-| Special days | date | Christmas, New Year; her birthday **only if a date was entered** in the settings (optional, kept on the phone) |
+| Special days | date | New Year (31 December, 1 January); her birthday **only if a date was entered** in the settings (optional, kept on the phone). Nothing religious: no Christmas. |
 | Ending | random, from about 10 | « Tes dents brillent comme des étoiles ! », « Bravo, mission accomplie ! » |
 | Encouragement | random, see section 6 | |
 
@@ -194,9 +195,9 @@ Parent step, skipping, reminders and notifications, gamification (beyond the lig
 1. You agree this spec and answer the decisions below.
 2. ~~You pick the voice~~: done (three voices).
 3. ~~You try the visual mock-up and choose~~: germs and "ting" chosen (section 4.1, 4.3).
-4. ~~I write the full script with all its wordings~~ ([script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q)); you (and the dentist) review it.
-5. I build the visual changes and send screenshots of every zone.
-6. I make the sound files, build everything, test it, and upload version 0.2.
+4. ~~I write the full script with all its wordings~~ ([script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q)); ~~you review it~~ (the dentist still to come).
+5. ~~I build the visual changes and send screenshots of every zone.~~
+6. ~~I make the sound files, build everything and test it~~; upload version 0.2 once you say so.
 
 ## 12. Decisions needed
 
@@ -211,8 +212,9 @@ Decided:
 - Extras: evening nod to the morning session; birthday greeting only if a birthday was entered (optional). No fun fact (section 7).
 - Talking: a short line every 3–5 seconds, to try (section 6).
 - One child in this version (section 9).
+- Script: reviewed; Christmas left out (nothing religious); a few tips added as fillers (section 6). The other questions at the end of the script kept their suggested answers: countdown and goodbye lines kept, « microbes ».
 
 Still open:
 
-1. **Your review** of the full script: [script du brossage](https://claude.ai/artifact/8hBSMTg6XMASVkyCW6xE8Q) (its last section lists questions for you).
+1. **Go-ahead to put version 0.2 live.**
 2. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist.

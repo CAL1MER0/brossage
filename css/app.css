@@ -11,6 +11,8 @@
   --ok: #22b573;
   --warn: #f5a524;
   --off: #c9d4df;
+  --clean: #9fe9f8;
+  --clean-stroke: #0ea5c6;
   color-scheme: light;
 }
 
@@ -386,38 +388,6 @@ button {
   box-shadow: 0 0 0 3px var(--primary);
 }
 
-.pic-tooth {
-  fill: #fff;
-  stroke: #9fb0c3;
-  stroke-width: 2;
-}
-
-.pic-groove {
-  fill: none;
-  stroke: #b7c4d3;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.pic-arrow {
-  fill: none;
-  stroke: var(--highlight);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.pic-lips {
-  fill: #ee8aa0;
-}
-
-.pic-arch {
-  fill: none;
-  stroke: #c3cfdc;
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-
 .mouth-wrap {
   grid-area: mouth;
   min-height: 0;
@@ -518,6 +488,7 @@ button {
   fill: #f5a3b5;
 }
 
+/* Teeth: white, then light blue once clean (and they stay blue) */
 .tooth rect,
 .tooth-front {
   fill: #fff;
@@ -532,32 +503,51 @@ button {
   stroke-linecap: round;
 }
 
+.tooth.clean rect,
+.tooth-front.clean {
+  fill: var(--clean);
+  stroke: var(--clean-stroke);
+}
+
+.tooth.clean .groove {
+  stroke: #5cc8e0;
+}
+
+/* Edges of the teeth already brushed (open view) */
+.rim-band {
+  fill: none;
+  stroke: #45c9ea;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The zone to brush now: orange, blinking gently */
 .hl {
   animation: pulse 1.1s ease-in-out infinite alternate;
 }
 
-.hl-tooth rect,
-rect.hl-tooth {
-  fill: #9fe9f8;
-  stroke: #0ea5c6;
-  stroke-width: 3;
+.outline {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4.5;
 }
 
-.hl-tooth .groove {
-  stroke: #5cc8e0;
+.outline-front {
+  stroke-width: 4;
 }
 
 .hl-rim {
   fill: none;
-  stroke: var(--highlight);
-  stroke-width: 9;
+  stroke: var(--primary);
+  stroke-width: 12;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 @keyframes pulse {
   from {
-    opacity: 0.55;
+    opacity: 0.35;
   }
   to {
     opacity: 1;
@@ -568,12 +558,49 @@ rect.hl-tooth {
   animation-play-state: paused;
 }
 
-.brush {
-  opacity: 0.88;
+/* Germs and sparkles */
+.germ-eye {
+  fill: #fff;
+}
+
+.germ-pupil {
+  fill: var(--ink);
+}
+
+.germ-mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.sparkle {
+  fill: #ffe45c;
+  stroke: #f0b400;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* Toothbrush: handle towards the front of the mouth */
+.brush-shadow {
+  fill: var(--ink);
+  opacity: 0.22;
 }
 
 .brush-handle {
   fill: var(--brush);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.brush-grip {
+  fill: #a993ff;
+}
+
+.brush-halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 7;
 }
 
 .brush-head {
@@ -582,7 +609,7 @@ rect.hl-tooth {
   stroke-width: 3;
 }
 
-.brush-bristle {
+.brush-bristles {
   fill: var(--highlight);
 }
 
@@ -883,17 +910,36 @@ rect.hl-tooth {
   font-weight: 400;
 }
 
-.range-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 400;
-  color: var(--muted);
+.date-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
 }
 
-.range-row input {
-  flex: 1;
-  accent-color: var(--primary);
+.field .date-row select {
+  width: 100%;
+}
+
+.voice-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.voice-choice {
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #f7fbff;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.voice-choice[aria-checked='true'] {
+  border-color: var(--primary);
+  background: #fff1ec;
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .btn-row {

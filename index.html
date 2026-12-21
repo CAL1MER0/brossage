@@ -51,7 +51,7 @@
         </ol>
       </div>
       <div class="mouth-wrap">
-        <svg id="mouth" role="img" aria-label="Bouche : la partie à brosser est en bleu"></svg>
+        <svg id="mouth" role="img" aria-label="Bouche : la partie à brosser clignote en orange"></svg>
       </div>
       <div class="brush-bottom">
         <button id="btn-pause" class="round-btn" aria-label="Pause"><span data-icon="pause"></span></button>
@@ -109,20 +109,21 @@
           <span>Prénom de l'enfant <em>(facultatif)</em></span>
           <input id="set-name" type="text" autocomplete="off" autocapitalize="words" maxlength="30">
         </label>
-        <p class="hint">Utilisé par la voix pour dire bonjour et bravo. Reste sur ce téléphone.</p>
+        <p class="hint">Affiché à l'écran, pas dit par la voix. Reste sur ce téléphone.</p>
+        <div class="field">
+          <span>Anniversaire <em>(facultatif)</em></span>
+          <span class="date-row">
+            <select id="set-bday-day" aria-label="Jour"></select>
+            <select id="set-bday-month" aria-label="Mois"></select>
+          </span>
+        </div>
+        <p class="hint">Ce jour-là, la voix lui souhaite un joyeux anniversaire. Reste sur ce téléphone.</p>
       </div>
 
       <div class="card">
-        <label class="field">
-          <span>Voix</span>
-          <select id="set-voice"></select>
-        </label>
-        <p id="voice-note" class="hint"></p>
-        <label class="field">
-          <span>Vitesse</span>
-          <span class="range-row"><small>lente</small><input id="set-rate" type="range" min="0.6" max="1.3" step="0.05"><small>rapide</small></span>
-        </label>
-        <button id="btn-test-voice" class="pill-btn"><span data-icon="speaker"></span> Écouter</button>
+        <div class="field"><span>Voix</span></div>
+        <div id="voice-choices" class="voice-choices" role="radiogroup" aria-label="Voix"></div>
+        <p class="hint">Touchez une voix pour l'écouter et la choisir. Le volume se règle avec les boutons du téléphone.</p>
       </div>
 
       <div class="card">

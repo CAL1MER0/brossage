@@ -1,6 +1,6 @@
 # Brossage
 
-A web app for iPhone that guides a child through 3 minutes of tooth brushing, in French. A voice explains each step, a picture of the mouth shows where to brush, and every session is logged in a calendar.
+A web app for iPhone that guides a child through 3 minutes of tooth brushing, in French. A voice explains each step, a picture of the mouth shows where to brush (little germs disappear and the teeth turn light blue), and every session is logged in a calendar.
 
 See [SPEC.md](SPEC.md) for the requirements.
 
@@ -8,31 +8,41 @@ See [SPEC.md](SPEC.md) for the requirements.
 
 1. Open the app's address in **Safari**.
 2. Tap **Share**, then **Add to Home Screen**.
-3. Open it from the home screen from then on. It works offline, and the log is kept on the phone.
+3. Open it from the home screen from then on. It works offline (the chosen voice is kept on the phone), and the log is kept on the phone.
 
 ## Changing what the voice says
 
-All spoken text and the timing of each zone are in [`data/sequence.json`](data/sequence.json):
+Every spoken line, and when it is said, is in [`data/script.json`](data/script.json):
 
-- `say`: said when a zone starts;
-- `short`: reminder said after a pause;
-- `cues`: hints said `at` a number of seconds into the zone;
-- `encourageAt`: when an encouragement may be said (one per phase, picked at random);
-- `{name}`: replaced by the child's first name (or removed if there is none).
+- `lines`: every sentence, by id;
+- `pools`: lists of wordings of the same kind (encouragement, germs, advice, movement reminders, endings…); the app picks one at random and doesn't repeat it in the same session;
+- `phases` → `zones` → `timeline`: for each zone, at which second (`at`) a line is said, either one of the wordings in `say` or one from a `pool`. `keep` marks lines that are never dropped (where to brush, the countdown); `fill` marks slots that may become a piece of advice;
+- `intro`: greetings of the day (by weekday, `0` = Sunday), special days (`MM-DD`) and the birthday.
 
-After a change, increase the version in `js/version.js`, `sw.js` and `package.json` so phones fetch the new files.
+The voice is made of recordings, so a changed line needs its sound files made again:
+
+```sh
+pip install -r tools/voices/requirements.txt   # and ffmpeg
+python tools/voices/make_voices.py --models DIR  # DIR: Kokoro model files v1.0
+```
+
+This writes `audio/<voice>/<id>.mp3` for the three voices and `audio/voices.json` (length and fingerprint of each file). Then increase the version in `js/version.js`, `sw.js` and `package.json` so phones fetch the new files.
 
 ## Structure
 
 | Path | Role |
 |---|---|
 | `index.html`, `css/app.css` | Screens and styles |
-| `js/main.js` | Start-up and the brushing session (timer, voice, log) |
+| `js/main.js` | Start-up and the brushing session (timer, voice, sounds, log) |
 | `js/session.js` | Timing engine (no screen or sound: unit-tested) |
+| `js/talk.js` | What the voice says and when: picks wordings, places lines without overlap (unit-tested) |
+| `js/voice.js` | Plays the recordings; keeps the chosen voice on the phone for offline use |
+| `js/speech.js` | The phone's built-in voice, only if a recording can't be played |
+| `js/sound.js` | The "ting" and the end fanfare (made in the app, no files) |
 | `js/mouth.js` | Mouth picture, mirrored (her right is on the right of the screen) |
-| `js/speech.js` | Built-in voice; lines have ids so recordings can replace it later |
 | `js/store.js`, `js/backup.js` | Log, child profile and settings on the phone; export and import |
 | `js/journal.js`, `js/settings.js` | Calendar and settings screens |
+| `tools/voices/` | Makes the recordings |
 | `sw.js` | Offline cache |
 
 ## Development

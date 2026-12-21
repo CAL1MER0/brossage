@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BrushingSession, flattenZones } from '../js/session.js';
 
-const sequence = JSON.parse(readFileSync(new URL('../data/sequence.json', import.meta.url), 'utf8'));
+const script = JSON.parse(readFileSync(new URL('../data/script.json', import.meta.url), 'utf8'));
 
 /** Runs a session with a fake clock, ticking every 100 ms; returns events with their second. */
 function run(session, { until = 200, actions = {} } = {}) {
@@ -19,87 +19,68 @@ function run(session, { until = 200, actions = {} } = {}) {
   return events;
 }
 
-test('the sequence lasts exactly 3 minutes in 10 zones', () => {
-  const { zones, totalSec } = flattenZones(sequence);
+test('the script lasts exactly 3 minutes in 10 zones, 1 minute per phase', () => {
+  const { zones, totalSec } = flattenZones(script);
   assert.equal(totalSec, 180);
   assert.equal(zones.length, 10);
   assert.deepEqual(
-    sequence.phases.map((p) => p.zones.reduce((sum, z) => sum + z.seconds, 0)),
+    script.phases.map((p) => p.zones.reduce((sum, z) => sum + z.seconds, 0)),
     [60, 60, 60],
+  );
+  assert.deepEqual(
+    script.phases.map((p) => p.surface),
+    ['chewing', 'outer', 'inner'],
   );
 });
 
-test('every zone has an instruction, a short reminder and a known surface', () => {
-  for (const phase of sequence.phases) {
-    assert.ok(['chewing', 'outer', 'inner'].includes(phase.surface));
-    for (const zone of phase.zones) {
-      assert.ok(zone.say?.id && zone.say?.text, zone.id);
-      assert.ok(zone.short?.id && zone.short?.text, zone.id);
-      assert.ok(['left', 'right'].includes(zone.side), zone.id);
-    }
-  }
+test('zones follow the KAI order, from the child’s point of view', () => {
+  const { zones } = flattenZones(script);
+  assert.deepEqual(
+    zones.map((z) => `${z.phase.surface} ${z.arch} ${z.side} ${z.start}`),
+    [
+      'chewing upper right 0',
+      'chewing upper left 15',
+      'chewing lower left 30',
+      'chewing lower right 45',
+      'outer both right 60',
+      'outer both left 90',
+      'inner upper right 120',
+      'inner upper left 135',
+      'inner lower left 150',
+      'inner lower right 165',
+    ],
+  );
 });
 
-test('line ids are unique (they will map to recordings later)', () => {
-  const ids = [sequence.intro.id, sequence.end.id, sequence.resume.id, ...sequence.encouragements.map((e) => e.id)];
-  for (const zone of flattenZones(sequence).zones) {
-    ids.push(zone.say.id, zone.short.id, ...(zone.cues || []).map((c) => c.id));
-  }
-  assert.equal(new Set(ids).size, ids.length);
-});
-
-test('zones start at the right second, in KAI order, and the session finishes at 180 s', () => {
-  const events = run(new BrushingSession(sequence));
+test('zones start at the right second and the session finishes at 180 s', () => {
+  const events = run(new BrushingSession(script));
   const zones = events.filter((e) => e.type === 'zone');
   assert.deepEqual(
     zones.map((e) => [e.zone.id, e.at]),
     [
-      ['chewing-upper-right', 0],
-      ['chewing-upper-left', 15],
-      ['chewing-lower-left', 30],
-      ['chewing-lower-right', 45],
-      ['outer-right', 60],
-      ['outer-left', 90],
-      ['inner-upper-right', 120],
-      ['inner-upper-left', 135],
-      ['inner-lower-left', 150],
-      ['inner-lower-right', 165],
+      ['z1', 0],
+      ['z2', 15],
+      ['z3', 30],
+      ['z4', 45],
+      ['z5', 60],
+      ['z6', 90],
+      ['z7', 120],
+      ['z8', 135],
+      ['z9', 150],
+      ['z10', 165],
     ],
   );
   assert.deepEqual(
     zones.filter((e) => e.phaseChanged).map((e) => e.zone.id),
-    ['chewing-upper-right', 'outer-right', 'inner-upper-right'],
+    ['z1', 'z5', 'z7'],
   );
   const finished = events.filter((e) => e.type === 'finished');
   assert.equal(finished.length, 1);
   assert.equal(finished[0].at, 180);
 });
 
-test('cues are said once, at their time in the zone', () => {
-  const events = run(new BrushingSession(sequence));
-  assert.deepEqual(
-    events.filter((e) => e.type === 'cue').map((e) => [e.line.id, e.at]),
-    [
-      ['outer-right-cue', 75],
-      ['outer-left-cue', 105],
-      ['inner-upper-right-cue', 128],
-    ],
-  );
-});
-
-test('one encouragement per phase, all different', () => {
-  for (let i = 0; i < 20; i += 1) {
-    const events = run(new BrushingSession(sequence));
-    const enc = events.filter((e) => e.type === 'encourage');
-    assert.equal(enc.length, 3);
-    assert.deepEqual(enc.map((e) => e.zone.phaseIndex), [0, 1, 2]);
-    assert.equal(new Set(enc.map((e) => e.line.id)).size, 3);
-    for (const e of enc) assert.equal(e.at, e.zone.start + e.zone.encourageAt);
-  }
-});
-
 test('pauses are not counted as brushing time', () => {
-  const session = new BrushingSession(sequence);
+  const session = new BrushingSession(script);
   const events = run(session, {
     until: 400,
     actions: {
@@ -111,29 +92,22 @@ test('pauses are not counted as brushing time', () => {
   assert.equal(finished.at, 180);
   assert.equal(finished.wall, 210);
   const resumed = events.find((e) => e.type === 'resumed');
-  assert.equal(resumed.zone.id, 'chewing-upper-right');
+  assert.equal(resumed.zone.id, 'z1');
   assert.equal(events.filter((e) => e.type === 'zone').length, 10);
 });
 
 test('stopping early keeps the time brushed so far', () => {
-  const session = new BrushingSession(sequence);
+  const session = new BrushingSession(script);
   run(session, { actions: { 50000: (now) => session.stop(now) } });
   assert.equal(session.state, 'stopped');
   assert.equal(session.elapsedSec(999999), 50);
 });
 
-function jump(ticks) {
-  const session = new BrushingSession(sequence, { random: () => 0 });
+test('after a gap, only the current zone is announced', () => {
+  const session = new BrushingSession(script);
   const events = [];
-  session.onEvent = (e) => events.push(e.type + ':' + (e.line?.id || e.zone.id));
+  session.onEvent = (e) => events.push(`${e.type}:${e.zone.id}`);
   session.start(0);
-  for (const t of ticks) session.tick(t);
-  return events;
-}
-
-test('after a gap, only the current zone is announced and old hints are dropped', () => {
-  // Straight to 100 s (outer-left, 10 s in), then to 110 s: its cue at 15 s is 5 s old.
-  assert.deepEqual(jump([100000, 110000]), ['zone:chewing-upper-right', 'zone:outer-left']);
-  // A cue only 1 s late is still said.
-  assert.deepEqual(jump([100000, 106000]), ['zone:chewing-upper-right', 'zone:outer-left', 'cue:outer-left-cue']);
+  session.tick(100000);
+  assert.deepEqual(events, ['zone:z1', 'zone:z6']);
 });

@@ -1,23 +1,38 @@
-/** Parent settings: first name, voice, speed, backup. */
+/** Parent settings: first name, birthday, voice, backup. */
 import { buildBackup, entriesToCSV, parseBackup } from './backup.js';
+import { unlockAudio } from './sound.js';
 import { dateKey } from './time.js';
 import { shareOrDownload } from './ui.js';
+import { VOICES } from './voice.js';
+
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/** What each voice says when it is picked. */
+const SAMPLE_LINE = 'start-1';
 
 export class SettingsScreen {
   constructor({ root, app }) {
     this.root = root;
     this.app = app;
     this.name = root.querySelector('#set-name');
-    this.voiceSelect = root.querySelector('#set-voice');
-    this.voiceNote = root.querySelector('#voice-note');
-    this.rate = root.querySelector('#set-rate');
+    this.day = root.querySelector('#set-bday-day');
+    this.month = root.querySelector('#set-bday-month');
+    this.voices = root.querySelector('#voice-choices');
     this.message = root.querySelector('#backup-message');
     this.fileInput = root.querySelector('#import-file');
 
+    this.day.innerHTML = `<option value="">jour</option>${Array.from({ length: 31 }, (_, i) => `<option>${i + 1}</option>`).join('')}`;
+    this.month.innerHTML = `<option value="">mois</option>${MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}`;
+    this.voices.innerHTML = VOICES.map(
+      (v) => `<button type="button" class="voice-choice" role="radio" data-voice="${v.id}" aria-checked="false">${v.label}</button>`,
+    ).join('');
+
     this.name.addEventListener('change', () => this.saveName());
-    this.voiceSelect.addEventListener('change', () => this.saveVoice());
-    this.rate.addEventListener('change', () => this.saveVoice());
-    root.querySelector('#btn-test-voice').addEventListener('click', () => this.testVoice());
+    this.day.addEventListener('change', () => this.saveBirthday());
+    this.month.addEventListener('change', () => this.saveBirthday());
+    this.voices.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-voice]');
+      if (button) this.pickVoice(button.dataset.voice);
+    });
     root.querySelector('#btn-export-csv').addEventListener('click', () => this.exportCSV());
     root.querySelector('#btn-export-json').addEventListener('click', () => this.exportJSON());
     root.querySelector('#btn-import').addEventListener('click', () => this.fileInput.click());
@@ -27,23 +42,29 @@ export class SettingsScreen {
   async open() {
     const { app } = this;
     this.name.value = app.child.name || '';
+    this.day.value = app.child.birthday ? String(app.child.birthday.day) : '';
+    this.month.value = app.child.birthday ? String(app.child.birthday.month) : '';
     this.message.textContent = '';
-    const settings = app.settings.get();
-    this.rate.value = settings.rate;
+    this.showVoice(app.voice.voice);
+  }
 
-    await app.voice.loadVoices();
-    const voices = app.voice.frenchVoices();
-    app.voice.configure(settings);
-    this.voiceSelect.innerHTML = voices
-      .map((v) => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`)
-      .join('');
-    if (app.voice.voice) this.voiceSelect.value = app.voice.voice.voiceURI;
-    this.voiceSelect.disabled = !voices.length;
-    this.voiceNote.textContent = !app.voice.supported
-      ? 'Ce navigateur ne sait pas parler.'
-      : voices.length
-        ? "D'autres voix françaises peuvent être téléchargées dans Réglages iPhone › Accessibilité › Contenu énoncé › Voix."
-        : 'Aucune voix française trouvée sur cet appareil.';
+  showVoice(voice) {
+    this.voices.querySelectorAll('[data-voice]').forEach((button) => {
+      button.setAttribute('aria-checked', String(button.dataset.voice === voice));
+    });
+  }
+
+  /** Picks a voice and lets it speak (called from a tap, so sound may start). */
+  pickVoice(voice) {
+    const { app } = this;
+    unlockAudio();
+    app.voice.stop();
+    const changed = voice !== app.voice.voice;
+    app.voice.setVoice(voice);
+    app.settings.set({ voice: app.voice.voice });
+    this.showVoice(app.voice.voice);
+    app.voice.sayAll([app.voice.extra('before'), SAMPLE_LINE, app.voice.extra('after')]);
+    if (changed) app.keepVoiceOffline();
   }
 
   async saveName() {
@@ -52,19 +73,11 @@ export class SettingsScreen {
     this.app.onChildChanged();
   }
 
-  saveVoice() {
-    const settings = this.app.settings.set({
-      voiceURI: this.voiceSelect.value || null,
-      rate: Number(this.rate.value),
-    });
-    this.app.voice.configure(settings);
-  }
-
-  testVoice() {
-    this.saveVoice();
-    this.app.chime.unlock();
-    this.app.voice.cancel();
-    this.app.voice.say(this.app.lineFor({ id: 'test', text: 'Coucou{name} ! Voici ma voix. En haut, à droite.' }));
+  async saveBirthday() {
+    const day = Number(this.day.value);
+    const month = Number(this.month.value);
+    const birthday = day && month ? { day, month } : null;
+    this.app.child = await this.app.profiles.update(this.app.child.id, { birthday });
   }
 
   async exportCSV() {
@@ -103,7 +116,8 @@ export class SettingsScreen {
       }
       const { added, updated } = await app.log.merge(entries);
       this.message.textContent = `Restauré : ${added} brossage(s) ajouté(s), ${updated} mis à jour.`;
-      this.name.value = app.child.name || '';
+      await this.open();
+      this.message.textContent = `Restauré : ${added} brossage(s) ajouté(s), ${updated} mis à jour.`;
     } catch (error) {
       this.message.textContent = error.message;
     }

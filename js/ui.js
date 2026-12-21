@@ -29,16 +29,14 @@ export const ICONS = {
     </g></svg>`,
   // Phase pictograms
   'phase-chewing': `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="9" y="7" width="22" height="22" rx="7" class="pic-tooth"/>
-      <path d="M15 18h10M20 13v10" class="pic-groove"/>
-      <path d="M8 35h24M11 32l-3 3 3 3M29 32l3 3-3 3" class="pic-arrow"/></svg>`,
+      <path d="M10 10 Q10 6 14.5 6 Q17.5 6 20 8 Q22.5 6 25.5 6 Q30 6 30 10 Q31 17 28 22 L26 32 Q25 35 23.5 32 L21.5 26 Q20 24 18.5 26 L16.5 32 Q15 35 14 32 L12 22 Q9 17 10 10 Z" fill="#fff" stroke="#9fb0c3" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
   'phase-outer': `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="4" y="10" width="32" height="20" rx="10" class="pic-lips"/>
-      <rect x="9" y="13" width="22" height="14" rx="4" class="pic-tooth"/>
-      <path d="M9 20h22M14.5 13v14M20 13v14M25.5 13v14" class="pic-groove"/></svg>`,
+      <ellipse cx="20" cy="20" rx="16" ry="11" fill="#ee8aa0"/>
+      <rect x="9" y="15" width="22" height="10" rx="3" fill="#fff" stroke="#9fb0c3" stroke-width="1.5"/>
+      <path d="M9 20h22M15 15v10M20 15v10M25 15v10" stroke="#9fb0c3" stroke-width="1.5"/></svg>`,
   'phase-inner': `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M7 34V20a13 13 0 0 1 26 0v14" class="pic-arch"/>
-      <path d="M13 34V21a7 7 0 0 1 14 0v13" class="pic-arrow"/></svg>`,
+      <path d="M9 8 Q9 32 20 32 Q31 32 31 8" fill="none" stroke="#c3cfdc" stroke-width="7" stroke-linecap="round"/>
+      <path d="M20 25V13M16 17l4-4 4 4" fill="none" stroke="#14b8d8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   star: `<svg viewBox="0 0 100 100" aria-hidden="true">
       <path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.2 29.4L50 71.3 23.6 86.3l6.2-29.4L7.5 36.7l29.9-3.3z" class="star"/>
       <circle cx="40" cy="47" r="4" class="star-face"/><circle cx="60" cy="47" r="4" class="star-face"/>
