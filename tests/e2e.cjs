@@ -352,8 +352,16 @@ async function main() {
   page3.on('pageerror', (e) => errors.push(e.message));
   await page3.addInitScript(fakeAudio, { voices: manifest.voices });
   await page3.goto(`${base}preview/`);
+  // The live copy's offline files take this first visit; once the test copy's own take over,
+  // the page reloads once on the start screen (automatic update). Wait until that is done.
+  const ownFiles = () =>
+    page3
+      .evaluate(() => !!navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.includes('/preview/'))
+      .catch(() => false);
+  for (let i = 0; i < 40 && !(await ownFiles()); i += 1) await page3.waitForTimeout(250);
+  await page3.waitForTimeout(1000);
+  assert.ok(await ownFiles(), 'the test copy runs from its own offline files');
   await page3.waitForSelector('#screen-home:not([hidden])');
-  await page3.evaluate(() => navigator.serviceWorker.ready);
   assert.match(await page3.textContent('#app-version'), /test/);
   await page3.click('#btn-start');
   await page3.waitForFunction(() => window.__played.length >= 1, null, { timeout: 30_000 });
