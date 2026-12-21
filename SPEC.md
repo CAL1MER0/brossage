@@ -11,7 +11,7 @@ Feedback from the first test with her: it works well. Five things to improve:
 | 1 | The voice sounds robotic. | Replace the iPhone's built-in voice with a natural synthetic voice, possibly a cartoon character, chosen from samples. | 5 |
 | 2 | Too many silences: instructions should come back gently, with encouragement, for a continuous flow. | Every zone gets a planned timeline of reminders and encouragement, each with several wordings. | 6 |
 | 3 | It could be more fun and vary a little. | Greetings and endings that change with the day of the week, morning or evening, and special days. | 7 |
-| 4 | The colour should fill in progressively as she brushes. | Pretend dirt on every tooth that disappears as she brushes, from back to front; clean teeth turn mint green and stay that way. | 4 |
+| 4 | The colour should fill in progressively as she brushes. | Little germs on the surfaces being brushed, which disappear as she brushes, from back to front; clean teeth turn mint green and stay that way. | 4 |
 | 5 | The toothbrush is held the wrong way in places, and it is too small. | The handle always points to the front of the mouth, and the brush is about twice as big. | 4 |
 
 ## 1. Purpose
@@ -53,11 +53,11 @@ Unchanged from version 1: big Start button; short spoken intro not counted in th
 
 ### 4.1 Progressive colour (changed)
 
-Decided: **pretend dirt** that she brushes away, and a solid **clean colour** that stays. Mock-up to try: [brushing screen mock-up](https://claude.ai/artifact/CHQk5AruU7rJLt8tf6csRv) (play, timeline, speed, dirt style, sounds).
+Decided: **little germs** that she brushes away, and a solid **clean colour** that stays. Mock-up to try: [brushing screen mock-up](https://claude.ai/artifact/CHQk5AruU7rJLt8tf6csRv) (play, timeline, speed, dirt style, sounds).
 
 | State | Look |
 |---|---|
-| Not brushed yet (whole mouth) | white tooth with **pretend dirt** on it: dirt spots, or little green germs with faces (style to choose from the mock-up) |
+| Not brushed yet | white tooth with **little green germs** with faces, **only on the surfaces of the current phase** (chewing surfaces in phase 1, outer sides in phase 2, inner sides in phase 3) |
 | Current zone | **blue outline, blinking gently** (about once a second; not a hard flash) |
 | Being brushed now | the dirt under and around the brush fades away (germs shrink and look surprised) |
 | Brushed | **mint green, solid**, with a sparkle as it turns clean; stays mint to the end |
@@ -74,8 +74,9 @@ How each zone is cut into steps:
 
 Over the 3 minutes she sees the whole mouth get clean:
 
-- Open-mouth view: the back teeth turn mint as their chewing surfaces are done (phase 1). Dirt also sits along the outer and inner edges of every tooth. The outer edges are cleaned in phase 2, so they are already a mint line when the open view comes back for phase 3; the inner edges turn mint as the brush sweeps them, and the front teeth turn mint when their inner side is done.
-- Front view (phase 2): only the outer sides show, with dirt near the gum; each pair of teeth (top and bottom) turns mint as the brush passes.
+- Phase 1 (open-mouth view): germs only on the chewing surfaces of the 12 back teeth; each tooth turns mint as it is done.
+- Phase 2 (front view): germs appear on the outer sides (near the gum, top and bottom); each pair of teeth turns mint as the brush passes.
+- Phase 3 (open-mouth view): the back teeth are still mint and the outer edges show as a mint line (done in phase 2). Germs appear only on the inner edges; the edge turns mint as the brush sweeps it, and the front teeth turn mint when their inner side is done.
 - At the end, every tooth is mint, with sparkles.
 
 ### 4.2 Toothbrush: direction and size (changed)
@@ -89,13 +90,11 @@ Over the 3 minutes she sees the whole mouth get clean:
 - I'll send you screenshots of every zone before uploading.
 - Shown in the mock-up (link in 4.1): head about 54 × 27 (was 42 × 20), handle about 168 × 15 (was 110 × 11), white outline and a soft shadow, not see-through.
 
-### 4.3 Sounds while brushing (new, to choose from the mock-up)
+### 4.3 Sounds while brushing (new)
 
-All made in the app itself (no sound files), kept soft so the voice stays clear. Each can be switched on or off in the mock-up:
+Decided: only a soft **"ting"** with the sparkle when a tooth turns clean (about every 5 seconds), and a short fanfare at the end. Made in the app itself (no sound file), kept soft so the voice stays clear.
 
-- **"Ting"** with the sparkle when a tooth turns clean (about every 5 seconds), and a short fanfare at the end. Proposed: on.
-- **Soft background music**, a gentle loop. Proposed: off by default, a setting.
-- **Brushing noise** ("shh-shh" in the rhythm of the movement). My advice: leave it out; it competes with the voice and with her own brushing. Try it in the mock-up.
+Background music and a brushing noise were tried in the mock-up and are **left out** of this version (not built at all). Music may come back later as an option.
 
 ## 5. Voice (changed)
 
@@ -172,7 +171,7 @@ Same greeting all day; the others change each time.
 ## 8. Log, settings, platform: unchanged
 
 - Log: entry per session (id, child, start and end, morning before 15:00 or evening, seconds brushed, finished or interrupted); calendar with sun and moon marks; CSV export; JSON backup and restore.
-- Settings: child's first name (shown on screen), voice (section 5), export and import. **New:** optional birthday (day and month), background music on or off (if kept, section 4.3).
+- Settings: child's first name (shown on screen), voice (section 5), export and import. **New:** optional birthday (day and month).
 - Platform: web app on the iPhone home screen, offline, data only on the phone, hosted on GitHub Pages.
 
 ## 9. Prepared for later changes
@@ -186,13 +185,13 @@ Same greeting all day; the others change each time.
 
 ## 10. Not in version 2
 
-Parent step, skipping, reminders and notifications, gamification (beyond the light touches in section 7), syncing, native app, changing the voice's text from the phone.
+Parent step, skipping, reminders and notifications, gamification (beyond the light touches in section 7), syncing, native app, changing the voice's text from the phone, background music, brushing noise.
 
 ## 11. How we proceed
 
 1. You agree this spec and answer the decisions below.
 2. ~~You pick the voice~~: done (three voices).
-3. You try the visual mock-up and choose (section 4.1, 4.3).
+3. ~~You try the visual mock-up and choose~~: germs and "ting" chosen (section 4.1, 4.3).
 4. I write the full script with all its wordings; you (and the dentist) review it.
 5. I build the visual changes and send screenshots of every zone.
 6. I make the sound files, build everything, test it, and upload version 0.2.
@@ -203,13 +202,14 @@ Decided:
 
 - Voice: Naturelle, Souris, male Robot (section 5.2). Natural voice: free engine for now; an online service stays an option.
 - First name: on screen only, not in the voice (section 5.2).
-- Clean colour: mint green that stays, plus pretend dirt to brush away (section 4.1).
+- Visuals: little germs, only on the surfaces of the current phase; mint green that stays once clean (section 4.1).
+- Sounds: the "ting" only; no music, no brushing noise (section 4.3).
 - Extras: evening nod to the morning session; birthday greeting only if a birthday was entered (optional). No fun fact (section 7).
 - Talking: a short line every 3–5 seconds, to try (section 6).
 - One child in this version (section 9).
 
 Still open:
 
-1. **From the mock-up:** dirt spots or little germs? Does the brush look right? Is mint the right clean colour? Which sounds to keep (section 4.3)?
+1. **From the mock-up:** does the brush look right in both views? Is mint the right clean colour?
 2. **Go-ahead** for the full script with all its wordings (step 3 in section 11).
 3. **Dentist review** of the sequence and the full script, still open from version 1.
