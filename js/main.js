@@ -20,6 +20,8 @@ const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: 
 const SAVE_EVERY_MS = 5000;
 /** A line that comes due later than this (s) is skipped, unless it says where to brush. */
 const LATE_SEC = 1.5;
+/** Restart is offered on the pause screen during the first seconds of brushing only. */
+const RESTART_WITHIN_SEC = 30;
 
 const app = {
   version: APP_VERSION,
@@ -73,13 +75,20 @@ class Brushing {
     return !!this.session;
   }
 
-  /** Called directly from the Start tap: sound must be started inside it (iOS). */
-  start() {
-    if (this.active) return;
+  /**
+   * Called directly from the Start tap, or the Restart tap: sound must be started inside it (iOS).
+   * A restart begins the 3 minutes again without the day's greeting, in the same calendar entry.
+   */
+  start({ restart = false } = {}) {
+    if (this.active !== restart) return;
     unlockAudio();
     app.awake.enable();
     app.voice.stop();
     this.stopDrawing();
+    clearInterval(this.timer);
+    this.timer = null;
+    const run = (this.run = (this.run || 0) + 1); // a later start or restart makes this one stale
+    const heard = restart ? [...this.introIds, ...this.talk.slice(0, this.talkIndex).map((l) => l.id)] : [];
 
     const now = new Date();
     const { script, voice } = app;
@@ -90,24 +99,30 @@ class Brushing {
       return { start: zones[0].start, end: zones[zones.length - 1].end };
     });
 
-    // Everything the voice will say this time, picked now (and not the same as last time).
-    this.picker = new LinePicker({ avoid: app.settings.get().lastLines || [] });
-    const introIds = planIntro(script, this.picker, {
-      date: now,
-      birthday: app.child.birthday || null,
-      morningDone: app.today.morning === 'completed',
-    });
+    // Everything the voice will say this time, picked now (and not the same as last time,
+    // or, after a restart, not what she has just heard).
+    this.picker = new LinePicker({ avoid: restart ? heard : app.settings.get().lastLines || [] });
+    const introIds = restart
+      ? [this.picker.pick(script.pools.start)]
+      : planIntro(script, this.picker, {
+          date: now,
+          birthday: app.child.birthday || null,
+          morningDone: app.today.morning === 'completed',
+        });
+    this.introIds = introIds;
     this.talk = planBrushing(script, this.picker, { duration: (id) => voice.duration(id) });
     this.talkIndex = 0;
     this.endIds = planEnd(script, this.picker, { date: now });
     app.settings.set({ lastLines: [...this.picker.used] });
 
-    const before = voice.extra('before');
+    const before = restart ? null : voice.extra('before');
     const after = voice.extra('after');
     const intro = [before, ...introIds].filter(Boolean);
     voice.preload(intro).then(() => voice.preload([...this.talk.map((l) => l.id), ...this.endIds, after]));
 
-    this.entry = createEntry({ childId: app.child.id, plannedSec: this.totalSec, appVersion: APP_VERSION, start: now });
+    const entry = createEntry({ childId: app.child.id, plannedSec: this.totalSec, appVersion: APP_VERSION, start: now });
+    // After a restart the calendar keeps one session: the new start replaces the first try.
+    this.entry = restart ? { ...entry, id: this.entry.id } : entry;
     app.log.put(this.entry);
 
     this.intro = true;
@@ -128,8 +143,18 @@ class Brushing {
     // The 3 minutes start once the introduction has been said (or after a while if it doesn't play).
     const longest = intro.reduce((sum, id) => sum + voice.duration(id) + 0.5, 6);
     Promise.race([voice.sayAll(intro), delay(longest * 1000)]).then(() => {
-      if (this.intro && !this.paused && this.active) this.beginTimer();
+      if (this.run === run && this.intro && !this.paused && this.active) this.beginTimer();
     });
+  }
+
+  /** Called from the Restart tap on the pause screen. */
+  restart() {
+    if (!this.active || !this.paused || this.brushedSec() > RESTART_WITHIN_SEC) return;
+    this.start({ restart: true });
+  }
+
+  brushedSec() {
+    return this.intro ? 0 : this.session.elapsedSec(performance.now());
   }
 
   beginTimer() {
@@ -178,6 +203,7 @@ class Brushing {
     app.voice.stop();
     if (!this.intro) this.session.pause(performance.now());
     mouth.setPaused(true);
+    $('#btn-restart').hidden = this.brushedSec() > RESTART_WITHIN_SEC;
     $('#pause-overlay').hidden = false;
     this.save();
   }
@@ -338,6 +364,7 @@ async function init() {
   $('#btn-pause').addEventListener('click', () => brushing.pause());
   $('#btn-resume').addEventListener('click', () => brushing.resume());
   $('#btn-stop').addEventListener('click', () => brushing.stop());
+  $('#btn-restart').addEventListener('click', () => brushing.restart());
   $('#btn-done-home').addEventListener('click', () => {
     app.voice.stop();
     refreshHome();

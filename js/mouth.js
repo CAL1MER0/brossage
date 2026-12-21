@@ -530,10 +530,10 @@ export function brushPose(G, t, wall, still) {
     p = { x, y: biteY(x) };
     dx = 6 * Math.cos(2 * Math.PI * 1.6 * wall) * amp;
     dy = 6 * Math.sin(2 * Math.PI * 1.6 * wall) * amp;
-    // Lying along the teeth, as on the sides, also at the front teeth (only the inner side of
-    // the front teeth is brushed with the brush upright). The handle comes out at the side.
-    const ang = (10 * Math.PI) / 180;
-    dir = { x: (z.side === 'right' ? 1 : -1) * Math.cos(ang), y: Math.sin(ang) };
+    // The brush stays horizontal along the teeth, front teeth included: it gets a little flatter
+    // towards the front, never upright (upright is only for the inner side of the front teeth).
+    const ang = (lerp(35, 20, s / 5) * Math.PI) / 180;
+    dir = { x: -(z.side === 'right' ? 1 : -1) * Math.cos(ang), y: Math.sin(ang) };
   } else {
     const rim = G.brushRims[`${z.arch}-${z.side}`];
     const pos = u * (rim.length - 1);

@@ -12,6 +12,7 @@ const root = path.join(__dirname, '..');
 const shots = process.argv[2] || null;
 const script = JSON.parse(fs.readFileSync(path.join(root, 'data/script.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'audio/voices.json'), 'utf8'));
+const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg',
@@ -357,11 +358,11 @@ async function main() {
   assert.equal(logs.real, 1, 'the real calendar still has only its own session');
   for (let i = 0; i < 120; i += 1) {
     const names = await page3.evaluate(() => caches.keys());
-    if (names.includes('brossage-test-audio') && names.includes('brossage-test-0.2.0')) break;
+    if (names.includes('brossage-test-audio') && names.includes(`brossage-test-${version}`)) break;
     await page3.waitForTimeout(500);
   }
   const names = (await page3.evaluate(() => caches.keys())).sort();
-  assert.deepEqual(names, ['brossage-0.2.0', 'brossage-audio', 'brossage-test-0.2.0', 'brossage-test-audio'], 'both copies keep their own caches');
+  assert.deepEqual(names, [`brossage-${version}`, 'brossage-audio', `brossage-test-${version}`, 'brossage-test-audio'], 'both copies keep their own caches');
   await offline.close();
 
   // --- Sound that takes a moment to switch on after the tap (as on an iPhone), mouse voice ---
@@ -397,6 +398,54 @@ async function main() {
     assert.ok(again[i].t >= prev.t + manifest.voices.souris.lines[prev.id][0] * 1000 - 1, `${prev.id} overlaps ${again[i].id}`);
   }
   await slow.close();
+
+  // --- Restart: offered during the first 30 s only; no greeting again; one calendar entry ---
+  const again2 = await browser.newContext({ ...devices['iPhone 13'], locale: 'fr-CH', timezoneId: 'Europe/Zurich', reducedMotion: 'reduce' });
+  const pr = await again2.newPage();
+  pr.on('pageerror', (e) => errors.push(e.message));
+  pr.on('dialog', (d) => d.accept());
+  await pr.addInitScript(fakeAudio, { voices: manifest.voices });
+  await pr.clock.install({ time: new Date('2026-12-22T07:30:00+01:00') });
+  await pr.goto(base);
+  await pr.waitForSelector('#screen-home:not([hidden])');
+  const step = async (ms) => {
+    for (let left = ms; left > 0; left -= 300) {
+      await pr.clock.runFor(Math.min(300, left));
+      await pr.waitForTimeout(10);
+    }
+  };
+  await pr.click('#btn-start');
+  await step(10_000);
+  const greeting = await pr.evaluate(() => window.__played[0].id);
+  // Paused during the introduction: restart is offered.
+  await pr.click('#btn-pause');
+  assert.equal(await pr.isVisible('#btn-restart'), true, 'restart offered during the introduction');
+  await pr.click('#btn-resume');
+  await step(18_000);
+  await pr.click('#btn-pause');
+  const clockBefore = await pr.textContent('#ring-time');
+  assert.ok(clockBefore < '3:00' && clockBefore >= '2:30', `paused early (${clockBefore})`);
+  assert.equal(await pr.isVisible('#btn-restart'), true, 'restart offered in the first 30 s');
+  const heardBefore = await pr.evaluate(() => window.__played.length);
+  await pr.click('#btn-restart');
+  assert.equal(await pr.textContent('#ring-time'), '3:00', 'back to 3 minutes');
+  assert.equal(await pr.isVisible('#pause-overlay'), false);
+  await step(12_000);
+  const afterRestart = await pr.evaluate((n) => window.__played.slice(n).map((p) => p.id), heardBefore);
+  assert.ok(script.pools.start.includes(afterRestart[0]), `restart begins with a start line, not a greeting (${afterRestart[0]})`);
+  assert.ok(!afterRestart.includes(greeting), 'no greeting again');
+  assert.ok(afterRestart.some((id) => id.startsWith('z1-where-')), 'then where to brush, from zone 1');
+  const t2 = await pr.textContent('#ring-time');
+  assert.ok(t2 > '2:45' && t2 < '3:00', `the 3 minutes run again (${t2})`);
+  const entries2 = await pr.evaluate(() => Object.values(JSON.parse(localStorage.getItem('brossage.log.v1') || '{}')));
+  assert.equal(entries2.length, 1, 'one calendar entry for the restarted session');
+  // Later than 30 s: no restart, only continue or stop.
+  await step(25_000);
+  await pr.click('#btn-pause');
+  assert.equal(await pr.isVisible('#btn-restart'), false, 'no restart after 30 s');
+  if (shots) await pr.screenshot({ path: path.join(shots, '20-paused-late.png') });
+  await pr.click('#btn-resume');
+  await again2.close();
 
   assert.deepEqual(errors, [], 'no JavaScript errors');
   await browser.close();

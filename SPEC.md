@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) is built and tested, not live yet.
 
 ## 0. What changes from version 1
 
@@ -79,13 +79,13 @@ Over the 3 minutes she sees the whole mouth get clean:
 - Phase 1 (open-mouth view): germs only on the chewing surfaces of the 12 back teeth; each tooth turns light blue as it is done.
 - Phase 2 (front view): germs appear on the outer sides (top and bottom); each pair of teeth turns light blue as the brush passes.
 - Phase 3 (open-mouth view): the back teeth are still blue and the outer edges show as a blue line (done in phase 2). Germs appear only on the inner edges; the edge turns blue as the brush sweeps it, and the front teeth turn blue when their inner side is done.
-- At the end, every tooth is light blue, with sparkles.
+- At the end, every tooth is light blue, with sparkles. From version 0.3: shiny white instead (section 13).
 
 ### 4.2 Toothbrush: direction and size (changed)
 
 - **Held like a real brush:** the handle always points towards the front of the mouth (where the brush comes out between the lips). The head is on the tooth being brushed and moves from the back to the front, with the handle in front of it.
   - Open-mouth view: the handle points from the head towards the front middle of that jaw (the lips).
-  - Front view (teeth together): the head is on the back teeth and the handle points towards the middle and out of the mouth, slightly angled so it doesn't hide the teeth still to brush.
+  - Front view (teeth together): the head is on the back teeth and the handle points towards the middle and out of the mouth, slightly angled so it doesn't hide the teeth still to brush. From version 0.3 the brush stays horizontal up to the front teeth (section 13).
   - Inner surfaces of the front teeth: the brush turns upright, as the voice says.
 - **Bigger:** about twice the current size. The head covers about one big molar, the handle is thicker, and a white outline makes it stand out on the pink and red.
 - The movement animation stays: back and forth (chewing), small circles (outer), sweeping from gum to tooth (inner).
@@ -218,4 +218,17 @@ Decided:
 
 Still open:
 
-1. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist.
+1. **Dentist review** of the sequence and the full script, still open from version 1. The script has a section of questions in French to show the dentist. One more question to add: should she brush the 6-year molars in a special way while they are coming in (they sit lower than the other teeth)?
+2. **Go-ahead to put version 0.3 live** (section 13).
+
+## 13. Version 0.3 (agreed 21 December, after your first tests of 0.2)
+
+Mock-up: [proposals for version 0.3](https://claude.ai/artifact/7xTsBv4ifm3y16FBBvdYhZ).
+
+- **Voice fix.** On the first start the sound sometimes stayed silent, and after stopping and starting again the iPhone's own voice spoke over the mouse voice. After the Start tap the iPhone can take a moment to switch its sound on; in that moment the app handed the sentence to the iPhone's built-in voice, which then spoke later. Now a sentence waits up to 3 seconds for the sound, and the built-in voice is never used: only the chosen voice is heard, one sentence at a time. Not yet confirmed on a real iPhone.
+- **End picture:** after the 3 minutes the teeth turn shiny white, in a wave from the middle outwards; the light blue stays as a shade at the sides and as the outline (so they can't look like the white "not brushed yet" teeth), a little gloss on each tooth, a gleam of light gliding across now and then, light-blue twinkling stars.
+- **Brush on the outer sides:** the handle is unchanged (towards the middle and out of the mouth), but the brush no longer turns upright on the front teeth: it gets slightly flatter towards the front (about 35° at the back teeth, 20° at the front teeth). In reality it stays horizontal on the outer side of the front teeth; upright is only for their inner side.
+- **Restart:** a small « ↺ Recommencer » button on the pause screen, next to « Arrêter », **only during the introduction and the first 30 seconds of brushing**. A tap goes straight back to 3:00 and zone 1, with a start line (« Trois minutes de brossage. On y va ! ») and no day greeting again. The calendar keeps one session: the restarted one replaces the first try.
+- **Birthday:** impossible dates (31 April, 30 February) can't be chosen; born on 29 February, she is celebrated on the 28th in other years.
+- No birth year: not needed (the greeting only uses day and month), so it isn't asked.
+- The picture's 24 teeth fit from about 6 to about 12 (the 12-year molars then make 28); the brushing zones stay the same.
