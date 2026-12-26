@@ -1,0 +1,778 @@
+{
+ "version": 2,
+ "method": "KAI",
+ "notes": "Every spoken line, by id. Audio files: audio/<voice>/<id>.mp3, made by tools/voices/make_voices.py. Changing a text means making its files again.",
+ "intro": {
+  "weekday": [
+   [
+    "day-sun-1",
+    "day-sun-2"
+   ],
+   [
+    "day-mon-1",
+    "day-mon-2"
+   ],
+   [
+    "day-tue-1",
+    "day-tue-2"
+   ],
+   [
+    "day-wed-1",
+    "day-wed-2"
+   ],
+   [
+    "day-thu-1",
+    "day-thu-2"
+   ],
+   [
+    "day-fri-1",
+    "day-fri-2"
+   ],
+   [
+    "day-sat-1",
+    "day-sat-2"
+   ]
+  ],
+  "special": {
+   "12-31": [
+    "special-1231-1",
+    "special-1231-2"
+   ],
+   "01-01": [
+    "special-0101-1",
+    "special-0101-2"
+   ]
+  },
+  "birthday": [
+   "birthday-1",
+   "birthday-2",
+   "birthday-3"
+  ]
+ },
+ "pools": {
+  "encouragement": [
+   "enc-01",
+   "enc-02",
+   "enc-03",
+   "enc-04",
+   "enc-05",
+   "enc-06",
+   "enc-07",
+   "enc-08",
+   "enc-09",
+   "enc-10",
+   "enc-11",
+   "enc-12"
+  ],
+  "germs": [
+   "germs-1",
+   "germs-2",
+   "germs-3",
+   "germs-4",
+   "germs-5",
+   "germs-6",
+   "germs-7",
+   "germs-8"
+  ],
+  "advice": [
+   "advice-1",
+   "advice-2",
+   "advice-3",
+   "advice-4",
+   "advice-5",
+   "advice-6",
+   "advice-7",
+   "advice-8"
+  ],
+  "morning": [
+   "morning-1",
+   "morning-2",
+   "morning-3",
+   "morning-4"
+  ],
+  "evening": [
+   "evening-1",
+   "evening-2",
+   "evening-3",
+   "evening-4"
+  ],
+  "nod": [
+   "nod-1",
+   "nod-2",
+   "nod-3"
+  ],
+  "start": [
+   "start-1",
+   "start-2",
+   "start-3",
+   "start-4"
+  ],
+  "scrub": [
+   "scrub-1",
+   "scrub-2",
+   "scrub-3",
+   "scrub-4",
+   "scrub-5"
+  ],
+  "nearlyDone": [
+   "nearly-1",
+   "nearly-2",
+   "nearly-3",
+   "nearly-4"
+  ],
+  "circles": [
+   "circles-1",
+   "circles-2",
+   "circles-3",
+   "circles-4",
+   "circles-5"
+  ],
+  "forward": [
+   "forward-1",
+   "forward-2",
+   "forward-3",
+   "forward-4"
+  ],
+  "frontTeeth": [
+   "front-1",
+   "front-2",
+   "front-3",
+   "front-4"
+  ],
+  "sweep": [
+   "sweep-1",
+   "sweep-2",
+   "sweep-3",
+   "sweep-4",
+   "sweep-5"
+  ],
+  "upright": [
+   "upright-1",
+   "upright-2",
+   "upright-3",
+   "upright-4"
+  ],
+  "ending": [
+   "end-01",
+   "end-02",
+   "end-03",
+   "end-04",
+   "end-05",
+   "end-06",
+   "end-07",
+   "end-08",
+   "end-09",
+   "end-10"
+  ],
+  "spit": [
+   "spit-1",
+   "spit-2"
+  ],
+  "byeMorning": [
+   "bye-day-1",
+   "bye-day-2",
+   "bye-day-3"
+  ],
+  "byeEvening": [
+   "bye-night-1",
+   "bye-night-2",
+   "bye-night-3"
+  ],
+  "restart": [
+   "restart-1",
+   "restart-2",
+   "restart-3"
+  ]
+ },
+ "phases": [
+  {
+   "id": "chewing",
+   "surface": "chewing",
+   "movement": "scrub",
+   "zones": [
+    {
+     "id": "z1",
+     "arch": "upper",
+     "side": "right",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z1-where-1",
+        "z1-where-2",
+        "z1-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 6,
+       "pool": "scrub"
+      },
+      {
+       "at": 9,
+       "pool": "germs",
+       "fill": true
+      },
+      {
+       "at": 12,
+       "pool": "nearlyDone"
+      }
+     ],
+     "resume": [
+      "z1-back-1",
+      "z1-back-2"
+     ]
+    },
+    {
+     "id": "z2",
+     "arch": "upper",
+     "side": "left",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z2-where-1",
+        "z2-where-2",
+        "z2-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 4,
+       "pool": "encouragement",
+       "fill": true
+      },
+      {
+       "at": 7,
+       "pool": "scrub"
+      },
+      {
+       "at": 11,
+       "pool": "nearlyDone"
+      }
+     ],
+     "resume": [
+      "z2-back-1",
+      "z2-back-2"
+     ]
+    },
+    {
+     "id": "z3",
+     "arch": "lower",
+     "side": "left",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z3-where-1",
+        "z3-where-2",
+        "z3-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 4,
+       "pool": "germs",
+       "fill": true
+      },
+      {
+       "at": 8,
+       "pool": "scrub"
+      },
+      {
+       "at": 12,
+       "pool": "encouragement",
+       "fill": true
+      }
+     ],
+     "resume": [
+      "z3-back-1",
+      "z3-back-2"
+     ]
+    },
+    {
+     "id": "z4",
+     "arch": "lower",
+     "side": "right",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z4-where-1",
+        "z4-where-2",
+        "z4-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 4,
+       "pool": "scrub"
+      },
+      {
+       "at": 8,
+       "pool": "germs",
+       "fill": true
+      },
+      {
+       "at": 11,
+       "pool": "nearlyDone"
+      }
+     ],
+     "resume": [
+      "z4-back-1",
+      "z4-back-2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "outer",
+   "surface": "outer",
+   "movement": "circles",
+   "zones": [
+    {
+     "id": "z5",
+     "arch": "both",
+     "side": "right",
+     "seconds": 30,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z5-where-1",
+        "z5-where-2",
+        "z5-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 8,
+       "pool": "circles"
+      },
+      {
+       "at": 12,
+       "pool": "germs",
+       "fill": true
+      },
+      {
+       "at": 15,
+       "pool": "forward"
+      },
+      {
+       "at": 19,
+       "pool": "encouragement",
+       "fill": true
+      },
+      {
+       "at": 22,
+       "pool": "frontTeeth"
+      },
+      {
+       "at": 26,
+       "say": [
+        "z5-soon-1",
+        "z5-soon-2",
+        "z5-soon-3"
+       ]
+      }
+     ],
+     "resume": [
+      "z5-back-1",
+      "z5-back-2"
+     ]
+    },
+    {
+     "id": "z6",
+     "arch": "both",
+     "side": "left",
+     "seconds": 30,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z6-where-1",
+        "z6-where-2",
+        "z6-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 8,
+       "pool": "circles"
+      },
+      {
+       "at": 12,
+       "pool": "germs",
+       "fill": true
+      },
+      {
+       "at": 15,
+       "pool": "forward"
+      },
+      {
+       "at": 19,
+       "pool": "encouragement",
+       "fill": true
+      },
+      {
+       "at": 22,
+       "pool": "frontTeeth"
+      },
+      {
+       "at": 26,
+       "say": [
+        "z6-soon-1",
+        "z6-soon-2",
+        "z6-soon-3"
+       ]
+      }
+     ],
+     "resume": [
+      "z6-back-1",
+      "z6-back-2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inner",
+   "surface": "inner",
+   "movement": "sweep",
+   "zones": [
+    {
+     "id": "z7",
+     "arch": "upper",
+     "side": "right",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z7-where-1",
+        "z7-where-2",
+        "z7-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 5,
+       "say": [
+        "z7-how-1",
+        "z7-how-2",
+        "z7-how-3"
+       ]
+      },
+      {
+       "at": 9,
+       "pool": "upright"
+      },
+      {
+       "at": 13,
+       "pool": "encouragement",
+       "fill": true
+      }
+     ],
+     "resume": [
+      "z7-back-1",
+      "z7-back-2"
+     ]
+    },
+    {
+     "id": "z8",
+     "arch": "upper",
+     "side": "left",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z8-where-1",
+        "z8-where-2",
+        "z8-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 4,
+       "pool": "sweep"
+      },
+      {
+       "at": 8,
+       "pool": "upright"
+      },
+      {
+       "at": 11,
+       "pool": "germs",
+       "fill": true
+      }
+     ],
+     "resume": [
+      "z8-back-1",
+      "z8-back-2"
+     ]
+    },
+    {
+     "id": "z9",
+     "arch": "lower",
+     "side": "left",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z9-where-1",
+        "z9-where-2",
+        "z9-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 5,
+       "pool": "sweep"
+      },
+      {
+       "at": 8,
+       "pool": "upright"
+      },
+      {
+       "at": 12,
+       "pool": "encouragement",
+       "fill": true
+      }
+     ],
+     "resume": [
+      "z9-back-1",
+      "z9-back-2"
+     ]
+    },
+    {
+     "id": "z10",
+     "arch": "lower",
+     "side": "right",
+     "seconds": 15,
+     "timeline": [
+      {
+       "at": 0,
+       "say": [
+        "z10-where-1",
+        "z10-where-2",
+        "z10-where-3"
+       ],
+       "keep": true
+      },
+      {
+       "at": 5,
+       "say": [
+        "ten-1",
+        "ten-2",
+        "ten-3"
+       ]
+      },
+      {
+       "at": 8,
+       "pool": "upright"
+      },
+      {
+       "at": "end",
+       "say": [
+        "countdown-1",
+        "countdown-2"
+       ],
+       "keep": true
+      }
+     ],
+     "resume": [
+      "z10-back-1",
+      "z10-back-2"
+     ]
+    }
+   ]
+  }
+ ],
+ "lines": {
+  "enc-01": "Super !",
+  "enc-02": "Continue comme ça !",
+  "enc-03": "Tu brosses très bien !",
+  "enc-04": "Bien joué !",
+  "enc-05": "Bravo, c'est tout propre !",
+  "enc-06": "Génial !",
+  "enc-07": "Tes dents brillent déjà !",
+  "enc-08": "Quel beau brossage !",
+  "enc-09": "C'est parfait, continue !",
+  "enc-10": "Tu t'en sors très bien !",
+  "enc-11": "Excellent !",
+  "enc-12": "Ça brille !",
+  "germs-1": "Chasse les microbes !",
+  "germs-2": "Les microbes s'en vont !",
+  "germs-3": "Oh, encore des microbes ! Frotte, frotte !",
+  "germs-4": "Au revoir les microbes !",
+  "germs-5": "Les microbes n'aiment pas ta brosse !",
+  "germs-6": "Hop, un microbe de moins !",
+  "germs-7": "Ils se cachent, mais ta brosse les trouve !",
+  "germs-8": "Frotte, et les microbes disparaissent !",
+  "advice-1": "N'appuie pas trop fort, tout doucement.",
+  "advice-2": "Ne mâchouille pas ta brosse !",
+  "advice-3": "Pas besoin de frotter fort : ce sont les poils qui travaillent.",
+  "advice-4": "Ne mords pas ta brosse, laisse-la glisser.",
+  "advice-5": "Prends ton temps, pas besoin d'aller vite.",
+  "advice-6": "Tiens bien ta brosse par le manche.",
+  "advice-7": "Respire tranquillement par le nez.",
+  "advice-8": "Doucement sur la gencive, comme une caresse.",
+  "day-sun-1": "Joyeux dimanche !",
+  "day-sun-2": "C'est dimanche, jour de repos !",
+  "day-mon-1": "Joyeux lundi !",
+  "day-mon-2": "C'est lundi, une nouvelle semaine commence !",
+  "day-tue-1": "Joyeux mardi !",
+  "day-tue-2": "Bon mardi !",
+  "day-wed-1": "Joyeux mercredi !",
+  "day-wed-2": "Mercredi, youpi !",
+  "day-thu-1": "Joyeux jeudi !",
+  "day-thu-2": "C'est déjà jeudi !",
+  "day-fri-1": "Joyeux vendredi !",
+  "day-fri-2": "Vendredi, bientôt le week-end !",
+  "day-sat-1": "Joyeux samedi !",
+  "day-sat-2": "C'est samedi, c'est le week-end !",
+  "special-1231-1": "C'est le dernier jour de l'année !",
+  "special-1231-2": "Dernier jour de l'année, on finit en beauté !",
+  "special-0101-1": "Bonne année !",
+  "special-0101-2": "Bonne année ! On commence l'année avec des dents toutes propres.",
+  "birthday-1": "Joyeux anniversaire !",
+  "birthday-2": "Joyeux anniversaire ! Aujourd'hui, c'est ton jour !",
+  "birthday-3": "Joyeux anniversaire ! Une année de plus, et toujours de belles dents !",
+  "morning-1": "Bien dormi ? On réveille les dents !",
+  "morning-2": "Bonjour ! On fait briller les dents pour la journée.",
+  "morning-3": "Debout les dents, c'est l'heure du brossage !",
+  "morning-4": "Une nouvelle journée commence avec des dents toutes propres.",
+  "evening-1": "On fait les dents toutes propres pour la nuit.",
+  "evening-2": "Avant de dormir, on chasse les microbes !",
+  "evening-3": "Bonsoir ! Un dernier brossage avant d'aller au lit.",
+  "evening-4": "Ce soir, on fait partir tous les microbes de la journée.",
+  "nod-1": "Tu t'es aussi brossé les dents ce matin, bravo !",
+  "nod-2": "Ce matin aussi, tu t'es brossé les dents. Super !",
+  "nod-3": "Deuxième brossage de la journée, bravo !",
+  "start-1": "On se brosse les dents pendant trois minutes. C'est parti !",
+  "start-2": "Trois minutes de brossage. On y va !",
+  "start-3": "Brosse à dents prête ? Trois minutes, c'est parti !",
+  "start-4": "Allez, trois minutes pour des dents toutes propres. C'est parti !",
+  "scrub-1": "Des petits allers-retours, comme pour effacer.",
+  "scrub-2": "Frotte bien le dessus des dents.",
+  "scrub-3": "En avant, en arrière, tout doucement.",
+  "scrub-4": "Frotte dans les petits creux des dents.",
+  "scrub-5": "Des petits allers-retours, sans appuyer trop fort.",
+  "nearly-1": "Encore un petit peu…",
+  "nearly-2": "Et la dernière dent !",
+  "nearly-3": "Presque fini de ce côté !",
+  "nearly-4": "On y est presque !",
+  "circles-1": "Des petits ronds, tout doucement.",
+  "circles-2": "Fais tourner ta brosse, comme des petites bulles.",
+  "circles-3": "Des petits ronds sur les dents et la gencive.",
+  "circles-4": "Garde les dents serrées.",
+  "circles-5": "Des ronds, des ronds, encore des ronds !",
+  "forward-1": "Avance un peu vers l'avant.",
+  "forward-2": "Doucement, vers l'avant.",
+  "forward-3": "Maintenant, les dents du milieu.",
+  "forward-4": "On avance, petit à petit.",
+  "front-1": "Et maintenant, les dents de devant.",
+  "front-2": "Jusqu'aux dents de devant !",
+  "front-3": "Les dents de devant, avec des petits ronds.",
+  "front-4": "On arrive aux dents de devant.",
+  "sweep-1": "Du rouge vers le blanc.",
+  "sweep-2": "Balaie, balaie !",
+  "sweep-3": "De la gencive vers la dent.",
+  "sweep-4": "Des petits coups de balai vers le bout des dents.",
+  "sweep-5": "Toujours du rouge vers le blanc.",
+  "upright-1": "Pour les dents de devant, mets ta brosse debout.",
+  "upright-2": "Les dents de devant : brosse debout !",
+  "upright-3": "Mets ta brosse debout pour les dents de devant.",
+  "upright-4": "Brosse debout, et balaie les dents de devant.",
+  "end-01": "Bravo, c'est fini ! Tes dents sont toutes propres.",
+  "end-02": "Et voilà ! Tes dents brillent comme des étoiles !",
+  "end-03": "Bravo, mission accomplie !",
+  "end-04": "Trois minutes, bravo ! Plus un seul microbe !",
+  "end-05": "C'est fini ! Quel beau sourire tout propre !",
+  "end-06": "Bravo ! Tous les microbes sont partis !",
+  "end-07": "Super brossage ! Tes dents te disent merci !",
+  "end-08": "Et voilà, des dents toutes brillantes !",
+  "end-09": "Bravo ! Tu as chassé tous les microbes !",
+  "end-10": "C'est gagné ! Tes dents sont toutes propres !",
+  "spit-1": "Tu peux cracher le dentifrice.",
+  "spit-2": "Maintenant, crache le dentifrice.",
+  "bye-day-1": "Bonne journée !",
+  "bye-day-2": "Passe une belle journée !",
+  "bye-day-3": "Avec ce beau sourire, bonne journée !",
+  "bye-night-1": "Bonne nuit !",
+  "bye-night-2": "Fais de beaux rêves !",
+  "bye-night-3": "Bonne nuit, à demain matin !",
+  "restart-1": "On continue !",
+  "restart-2": "C'est reparti !",
+  "restart-3": "Allez, on reprend !",
+  "z1-where-1": "D'abord, le dessus des dents du fond, en haut à droite. Fais des petits allers-retours.",
+  "z1-where-2": "On commence en haut, à droite, sur le dessus des dents du fond. Frotte en avant, en arrière.",
+  "z1-where-3": "En haut à droite, le dessus des dents du fond. Des petits allers-retours !",
+  "z1-back-1": "En haut à droite, le dessus des dents du fond.",
+  "z1-back-2": "On était en haut, à droite. Des allers-retours !",
+  "z2-where-1": "Maintenant, en haut à gauche.",
+  "z2-where-2": "On passe en haut, à gauche. Toujours le dessus des dents du fond.",
+  "z2-where-3": "De l'autre côté : en haut, à gauche.",
+  "z2-back-1": "En haut à gauche, le dessus des dents du fond.",
+  "z2-back-2": "On était en haut, à gauche. Des allers-retours !",
+  "z3-where-1": "On descend : en bas, à gauche.",
+  "z3-where-2": "Maintenant, en bas à gauche. Le dessus des dents du fond.",
+  "z3-where-3": "En bas à gauche, sur le dessus des dents.",
+  "z3-back-1": "En bas à gauche, le dessus des dents du fond.",
+  "z3-back-2": "On était en bas, à gauche. Des allers-retours !",
+  "z4-where-1": "Et maintenant, en bas à droite.",
+  "z4-where-2": "Dernier coin : en bas, à droite.",
+  "z4-where-3": "On finit le dessus des dents, en bas à droite.",
+  "z4-back-1": "En bas à droite, le dessus des dents du fond.",
+  "z4-back-2": "On était en bas, à droite. Des allers-retours !",
+  "z5-where-1": "Une minute de faite ! Maintenant, serre les dents et fais des petits ronds à l'extérieur, côté droit, tout au fond.",
+  "z5-where-2": "Bravo, une minute ! On passe à l'extérieur : dents serrées, côté droit, en commençant tout au fond. Des petits ronds !",
+  "z5-where-3": "Déjà une minute ! Serre les dents. Côté droit, à l'extérieur, tout au fond : fais des petits ronds.",
+  "z5-soon-1": "Encore un peu, et on change de côté !",
+  "z5-soon-2": "Bientôt l'autre côté !",
+  "z5-soon-3": "Presque fini à droite !",
+  "z5-back-1": "Dents serrées, des petits ronds, côté droit.",
+  "z5-back-2": "On était à l'extérieur, côté droit. Serre les dents !",
+  "z6-where-1": "La moitié, bravo ! Côté gauche maintenant, tout au fond. Toujours des petits ronds.",
+  "z6-where-2": "Déjà la moitié ! On passe côté gauche, tout au fond, dents serrées.",
+  "z6-where-3": "Super, la moitié ! Maintenant à gauche, à l'extérieur, en commençant au fond.",
+  "z6-soon-1": "Encore un peu, et on passe à l'intérieur !",
+  "z6-soon-2": "Presque fini à gauche !",
+  "z6-soon-3": "Bientôt la dernière minute !",
+  "z6-back-1": "Dents serrées, des petits ronds, côté gauche.",
+  "z6-back-2": "On était à l'extérieur, côté gauche. Serre les dents !",
+  "z7-where-1": "Plus qu'une minute ! Ouvre grand la bouche : on brosse l'intérieur, en haut à droite.",
+  "z7-where-2": "Dernière minute ! Maintenant l'intérieur des dents, en haut à droite. Ouvre grand !",
+  "z7-where-3": "Plus qu'une minute ! On passe à l'intérieur, en haut à droite. Ouvre bien la bouche.",
+  "z7-how-1": "Balaie de la gencive vers la dent, du rouge vers le blanc.",
+  "z7-how-2": "Du rouge vers le blanc : de la gencive jusqu'au bout de la dent.",
+  "z7-how-3": "Fais comme un petit balai, de la gencive vers la dent.",
+  "z7-back-1": "L'intérieur, en haut à droite. Ouvre grand !",
+  "z7-back-2": "On était à l'intérieur, en haut à droite.",
+  "z8-where-1": "En haut à gauche, à l'intérieur.",
+  "z8-where-2": "Maintenant l'intérieur, en haut à gauche.",
+  "z8-where-3": "On passe en haut, à gauche. Toujours à l'intérieur.",
+  "z8-back-1": "L'intérieur, en haut à gauche. Ouvre grand !",
+  "z8-back-2": "On était à l'intérieur, en haut à gauche.",
+  "z9-where-1": "Plus que trente secondes ! En bas à gauche, à l'intérieur.",
+  "z9-where-2": "Trente secondes ! Maintenant en bas à gauche, à l'intérieur.",
+  "z9-where-3": "Encore trente secondes ! L'intérieur, en bas à gauche.",
+  "z9-back-1": "L'intérieur, en bas à gauche. Ouvre grand !",
+  "z9-back-2": "On était à l'intérieur, en bas à gauche.",
+  "z10-where-1": "Et pour finir : en bas à droite, à l'intérieur.",
+  "z10-where-2": "Dernier coin ! En bas à droite, à l'intérieur.",
+  "z10-where-3": "On termine en bas à droite, à l'intérieur.",
+  "ten-1": "Encore dix secondes !",
+  "ten-2": "Plus que dix secondes !",
+  "ten-3": "Dix secondes, on y est presque !",
+  "countdown-1": "Trois… deux… un…",
+  "countdown-2": "Et trois… deux… un…",
+  "z10-back-1": "L'intérieur, en bas à droite. Ouvre grand !",
+  "z10-back-2": "On était à l'intérieur, en bas à droite."
+ }
+}
