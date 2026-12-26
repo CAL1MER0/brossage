@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) went live on 21 December 2026, and version 0.4 (section 14) replaced it the same day.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) went live on 21 December 2026, and version 0.4 (section 14) replaced it the same day. Version 0.5 (section 15, new voices) is in the test copy.
 
 ## 0. What changes from version 1
 
@@ -103,7 +103,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 
 ### 5.1 How the voice is made
 
-- **Sound files instead of the iPhone's built-in voice.** Every sentence is generated in advance with a natural synthetic voice (the Kokoro engine) and included in the app as a small audio file. It works offline, and sounds the same on every phone.
+- **Sound files instead of the iPhone's built-in voice.** Every sentence is generated in advance with a natural synthetic voice (Google's Chirp 3 HD voices from version 0.5, section 15; the free Kokoro engine before) and included in the app as a small audio file. It works offline, and sounds the same on every phone.
 - A **character effect** (higher, lower, robot…) can be applied to the voice. Samples to listen to: [voice samples page](https://claude.ai/artifact/EUauJXrTCEft1tVsiA6Bhm).
 - Because the timing of every file is known in advance, the talking can be planned so that nothing overlaps and there are no long silences (section 6).
 - Size: 180 short files per voice, about 2.8 MB per voice. The chosen voice is kept on the phone for offline use.
@@ -113,7 +113,7 @@ Background music and a brushing noise were tried in the mock-up and are **left o
 
 ### 5.2 Decisions needed
 
-- **Decided: three voices to choose from**, each child picking one in the settings. About 15 MB in total. All three start from the Kokoro engine (model files v1.0), French voice `ff_siwis`, speed 0.95, loudness normalised to −16 LUFS:
+- **Decided: three voices to choose from**, each child picking one in the settings. About 15 MB in total. Up to version 0.4, all three start from the Kokoro engine (model files v1.0), French voice `ff_siwis`, speed 0.95, loudness normalised to −16 LUFS (from version 0.5: Google voices, section 15):
 
   | Voice | Status | Recipe |
   |---|---|---|
@@ -241,3 +241,14 @@ Mock-up: [proposals for version 0.4](https://claude.ai/artifact/4uYmEAJ7C5qyzkDh
 - **Updates by themselves** (first built as 0.3.1): a new version downloads in the background when the app is opened or comes back to the front, and the app switches to it as soon as she is on the start screen, never while brushing. 0.4 itself still needs the old "open, wait, close, open again" once; after that, no more.
 - **Inner side of the back teeth:** the brush head is seen from the side, lying along the teeth with the handle towards the front: a narrow head with long bristles (about twice as long as the head is thick, drawn as fine strands). Two strokes a second: the tips start on the gum, stroke up to the side of the teeth, rest there a moment and go back. They touch the side of the teeth and never cover them. From the canine to the middle, the brush is shown as before (upright, seen from the bristles). The chewing surfaces are unchanged.
 - **Outer sides, circles from gum to gum:** at the top and the bottom of each circle the bristles reach the same small way (5 points of the picture) onto the gum above and below, at every tooth. The front teeth are drawn bigger, so the circles grow towards the front (about 16 points tall at the back teeth, 39 at the front teeth; 12 everywhere in 0.3). Two circles a second (0.3: 1.6).
+
+## 15. Version 0.5: new voices (chosen 26 December; in the test copy, not live yet)
+
+Samples: [Google's French voices](https://claude.ai/artifact/P9bdAsDDUoqjw2mXfSbp4c), [mouse and robot from them](https://claude.ai/artifact/3Uauee8HJHLZ1fhpr7BY8Z), [droid robots, round 5](https://claude.ai/artifact/3Csuu2t3MZggXTDfH19e8w).
+
+- **Engine:** Google Cloud Text-to-Speech, "Chirp 3 HD" voices (French from France; there are no Swiss voices), speed 0.9. The files are made once, in advance: the app never talks to Google and still works offline. The whole script is about 7,000 characters per Google voice, about 14,000 in all (Google: free up to 1 million a month). The API key is restricted to Text-to-Speech and kept in the cloud environment's settings, never in the app or its code.
+- **Naturelle:** the voice Leda, no effect.
+- **Souris:** Leda, pitch and voice size raised 6 semitones (today's mouse: 8), tempo ×1.08 (round 6, option B).
+- **Robot:** the man's voice Rasalgethi with the classic recipe (round 6, option C1): melody flattened to one note at 130 Hz; half dry, half ring-modulated at 30 Hz; 6 ms echo; treble +4 dB. Droid chirps (made in the tool, not copied from any film), a little quieter than the voice (−21 LUFS): a hello before the introduction (not after a restart), « bip-bip » at the start of each corner of the mouth, a happy trill before praise, a little fanfare before the bravo. Today's two beeps at the start and the end are gone.
+- Checked with a speech recogniser, line by line: for about 30 lines it understood worse than the old voice, two more takes were asked from Google and the clearest kept. In the end it misheard fewer words than with the old voices (Naturelle 16.6 % instead of 19.4 %, Robot 18.4 % instead of 21.7 %; it struggles with very short lines, so only the comparison counts). Pauses inside a line are at most 0.45 s; the voices still speak a little more slowly than before (about 108 s of talking in the 3 minutes instead of 90), with the same number of lines and never more than 4 s of silence.
+- All three at the same loudness (−16 LUFS). The loudest peaks are now brought down smoothly by the limiter instead of being cut off (they were cut off before, mostly in the robot voice).

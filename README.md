@@ -23,7 +23,7 @@ The voice is made of recordings, so a changed line needs its sound files made ag
 
 ```sh
 pip install -r tools/voices/requirements.txt   # and ffmpeg
-python tools/voices/make_voices.py --models DIR  # DIR: Kokoro model files v1.0
+python tools/voices/make_voices.py  # Google voices: needs the API key (see the tool's docstring)
 ```
 
 This writes `audio/<voice>/<id>.mp3` for the three voices and `audio/voices.json` (length and fingerprint of each file). Then increase the version in `js/version.js`, `sw.js` and `package.json` so phones fetch the new files.

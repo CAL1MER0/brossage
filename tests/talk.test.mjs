@@ -52,7 +52,8 @@ test('every line has a recording in each voice, with its length', () => {
     for (const id of Object.keys(script.lines)) {
       const entry = manifest.voices[voice].lines[id];
       assert.ok(entry, `${voice}/${id} missing from audio/voices.json`);
-      assert.ok(entry[0] > 0.3 && entry[0] < 8, `${voice}/${id}: odd length ${entry[0]}`);
+      // Up to 9 s: the longest announcements (Google's voices, speed 0.9, from version 0.5).
+      assert.ok(entry[0] > 0.3 && entry[0] < 10, `${voice}/${id}: odd length ${entry[0]}`);
       assert.ok(existsSync(new URL(`audio/${voice}/${id}.mp3`, root)), `${voice}/${id}.mp3 missing`);
     }
   }
@@ -113,9 +114,15 @@ test('lines said last time are avoided next time', () => {
     planBrushing(script, first, { duration: durationIn('naturelle') });
     const second = new LinePicker({ random: seeded(seed + 1000), avoid: [...first.used] });
     const lines = planBrushing(script, second, { duration: durationIn('naturelle') });
-    // 12 encouragements, at most 6 a session: never the same as last time.
+    // 12 encouragements, at most 6 a session: not the same as last time, unless no new wording is
+    // short enough for the moment (then a short one from last time rather than a silence).
     const again = lines.filter((l) => l.kind === 'encouragement' && first.used.has(l.id));
-    assert.deepEqual(again, [], `#${seed}`);
+    assert.ok(again.length <= 1, `#${seed}: ${again.length} encouragements from last time`);
+    for (const line of again) {
+      const unused = script.pools.encouragement.filter((id) => !first.used.has(id) && !second.used.has(id));
+      const duration = durationIn('naturelle');
+      assert.ok(unused.every((id) => duration(id) > line.dur), `#${seed}: ${line.id} again, although a new wording was short enough`);
+    }
   }
 });
 
