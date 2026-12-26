@@ -296,11 +296,12 @@ async function main() {
   mark = (await played()).length;
   await page.click('.voice-choice[data-voice="robot"]');
   // Files not loaded in advance arrive in real time, while the page's clock is fake: step both.
-  for (let i = 0; i < 60 && (await played()).length < mark + 3; i += 1) {
+  for (let i = 0; i < 60 && (await played()).length < mark + 2; i += 1) {
     await page.clock.runFor(300);
     await page.waitForTimeout(30);
   }
-  assert.deepEqual((await played()).slice(mark).map((p) => `${p.voice}/${p.id}`), ['robot/fx-in', 'robot/start-1', 'robot/fx-out']);
+  assert.deepEqual((await played()).slice(mark).map((p) => `${p.voice}/${p.id}`), ['robot/fx-in', 'robot/start-1']);
+  // The robot's droid chirp says hello before; there is nothing after.
   await shot('18-settings');
   await page.click('#screen-settings [data-nav="home"]');
   assert.equal(await page.textContent('#home-greeting'), 'Coucou Léa !');
