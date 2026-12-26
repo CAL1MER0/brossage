@@ -1,6 +1,6 @@
 # Brossage — requirements, version 2
 
-Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) went live on 21 December 2026, and version 0.4 (section 14) replaced it the same day. Version 0.5 (section 15, new voices) is in the test copy.
+Status: agreed · 21 December 2026. Version 0.2 is built, tested (section 11) and live since 21 December 2026, replacing version 1 (the prototype). The calendar and the name from version 1 are kept. Version 0.3 (section 13) went live on 21 December 2026, and version 0.4 (section 14) replaced it the same day. Version 0.5 (section 15, new voices) went live on 26 December 2026.
 
 ## 0. What changes from version 1
 
@@ -242,7 +242,7 @@ Mock-up: [proposals for version 0.4](https://claude.ai/artifact/4uYmEAJ7C5qyzkDh
 - **Inner side of the back teeth:** the brush head is seen from the side, lying along the teeth with the handle towards the front: a narrow head with long bristles (about twice as long as the head is thick, drawn as fine strands). Two strokes a second: the tips start on the gum, stroke up to the side of the teeth, rest there a moment and go back. They touch the side of the teeth and never cover them. From the canine to the middle, the brush is shown as before (upright, seen from the bristles). The chewing surfaces are unchanged.
 - **Outer sides, circles from gum to gum:** at the top and the bottom of each circle the bristles reach the same small way (5 points of the picture) onto the gum above and below, at every tooth. The front teeth are drawn bigger, so the circles grow towards the front (about 16 points tall at the back teeth, 39 at the front teeth; 12 everywhere in 0.3). Two circles a second (0.3: 1.6).
 
-## 15. Version 0.5: new voices (chosen 26 December; in the test copy, not live yet)
+## 15. Version 0.5: new voices (chosen, tried in the test copy and live 26 December)
 
 Samples: [Google's French voices](https://claude.ai/artifact/P9bdAsDDUoqjw2mXfSbp4c), [mouse and robot from them](https://claude.ai/artifact/3Uauee8HJHLZ1fhpr7BY8Z), [droid robots, round 5](https://claude.ai/artifact/3Csuu2t3MZggXTDfH19e8w).
 
